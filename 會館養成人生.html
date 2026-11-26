@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會館養成人生模擬器 · 盛世長安卷</title>
+  <script>
+    // 單檔遊戲使用 Tailwind Play CDN，過濾其「不建議用於正式環境」的主控台提示
+    (function () {
+      const _warn = console.warn;
+      console.warn = function (...a) {
+        if (typeof a[0] === 'string' && a[0].includes('cdn.tailwindcss.com should not be used in production')) return;
+        _warn.apply(console, a);
+      };
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ink: #14110f;
+      --bg-paper: #1e1915;
+      --bg-card: #26201b;
+      --border-gold: #8c6d3f;
+      --border-gold-bright: #d4af37;
+      --text-parchment: #efe5d5;
+      --text-muted: #a89984;
+      --accent-cinnabar: #b83b2a;
+      --accent-jade: #3e7a67;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #6b5331 #1a1512;
+    }
+
+    body {
+      background-color: var(--bg-ink);
+      color: var(--text-parchment);
+      font-family: 'Noto Serif TC', serif;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(140, 109, 63, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(184, 59, 42, 0.07) 0%, transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 6px);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-calligraphy {
+      font-family: 'ZCOOL XiaoWei', 'Noto Serif TC', serif;
+    }
+
+    .scroll-box {
+      background: linear-gradient(180deg, rgba(38, 32, 27, 0.96) 0%, rgba(28, 23, 19, 0.98) 100%);
+      border: 1px solid rgba(140, 109, 63, 0.55);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(140, 109, 63, 0.08);
+    }
+
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: inset 0 0 12px rgba(212, 175, 55, 0.06);
+    }
+
+    .btn-ancient {
+      background: linear-gradient(180deg, #3a2e23 0%, #261d16 100%);
+      border: 1px solid #8c6d3f;
+      color: #f3e6cf;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-ancient:hover:not(:disabled) {
+      border-color: #e6c26b;
+      background: linear-gradient(180deg, #4b3b2d 0%, #31251c 100%);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-ancient:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-ancient:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-cinnabar {
+      background: linear-gradient(180deg, #a63424 0%, #782115 100%);
+      border: 1px solid #d96b59;
+      color: #fff6ec;
+      transition: all 0.2s ease;
+    }
+
+    .btn-cinnabar:hover:not(:disabled) {
+      background: linear-gradient(180deg, #bf3d2b 0%, #8e281a 100%);
+      box-shadow: 0 0 16px rgba(184, 59, 42, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .tab-active {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.25) 0%, rgba(140, 109, 63, 0.12) 100%);
+      border-color: #d4af37 !important;
+      color: #ffe8a3 !important;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+    }
+
+    .novel-paragraph {
+      line-height: 1.9;
+      letter-spacing: 0.03em;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-story {
+      animation: fadeSlideIn 0.4s ease forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(212, 175, 55, 0.25); }
+      50% { box-shadow: 0 0 24px rgba(212, 175, 55, 0.65); }
+    }
+
+    .system-glow {
+      animation: pulseGlow 2.5s infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #171310;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6b5331;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9e7b49;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-800 selection:text-amber-100">
+
+  <!-- ==================== 頂部系統通知吐司 ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== 1. 開局初始化與系統綁定畫面 ==================== -->
+  <div id="init-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="scroll-box rounded-2xl max-w-2xl w-full p-6 sm:p-10 relative overflow-hidden">
+      <!-- 角落水墨裝飾 -->
+      <div class="absolute top-0 left-0 w-16 h-16 border-t-2 border-l-2 border-amber-500/40 rounded-tl-2xl pointer-events-none"></div>
+      <div class="absolute top-0 right-0 w-16 h-16 border-t-2 border-r-2 border-amber-500/40 rounded-tr-2xl pointer-events-none"></div>
+      <div class="absolute bottom-0 left-0 w-16 h-16 border-b-2 border-l-2 border-amber-500/40 rounded-bl-2xl pointer-events-none"></div>
+      <div class="absolute bottom-0 right-0 w-16 h-16 border-b-2 border-r-2 border-amber-500/40 rounded-br-2xl pointer-events-none"></div>
+
+      <!-- 標題區 -->
+      <div class="text-center mb-6">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-950/70 border border-amber-600/40 text-amber-300 text-xs tracking-widest mb-2">
+          架空盛唐 · 模擬經營 · 劇情小說RPG
+        </div>
+        <h1 class="font-calligraphy text-3xl sm:text-5xl text-amber-200 tracking-wider drop-shadow">
+          會館養成人生模擬器
+        </h1>
+        <p class="text-xs sm:text-sm text-stone-400 mt-2">
+          「一夢千年入長安，破壁殘垣起風雲。」
+        </p>
+      </div>
+
+      <!-- 前情提要引導 -->
+      <div class="bg-stone-950/70 border border-amber-800/40 rounded-xl p-4 mb-6 text-sm text-stone-300 leading-relaxed space-y-2">
+        <p>刺耳的煞車聲與刺眼的車燈交織，劇痛襲來，意識瞬間墜入無邊黑暗……</p>
+        <p>當你再度睜開雙眼，鼻尖嗅到的不是醫院的消毒水味，而是潮濕的泥土與陳年腐木的氣息。頭頂是漏風的青瓦屋簷，身下是冰冷的青石台階——你竟穿越到了架空歷史的<span class="text-amber-300 font-semibold">大唐貞觀二年</span>，躺在長安城西市邊緣一座搖搖欲墜的「破爛會館」門前！</p>
+        <p class="text-amber-400/90 text-xs pt-1 border-t border-stone-800">
+          【腦海深處傳來空靈機械音】：《天命會館養成系統》正在尋找宿主神魂印記，請完善您的命格檔案並點擊《確認》完成綁定……
+        </p>
+      </div>
+
+      <!-- 初始化表單 -->
+      <form id="init-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-amber-300/90 mb-1">姓名</label>
+            <input type="text" id="input-name" required maxlength="10" placeholder="如：沈清河 / 蘇晚晴" value="沈長安"
+              class="w-full bg-stone-900/90 border border-amber-700/50 rounded-lg px-3 py-2 text-sm text-amber-100 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-amber-300/90 mb-1">性別</label>
+            <select id="input-gender"
+              class="w-full bg-stone-900/90 border border-amber-700/50 rounded-lg px-3 py-2 text-sm text-amber-100 focus:outline-none focus:border-amber-400">
+              <option value="男">男</option>
+              <option value="女">女</option>
+              <option value="不拘">不拘（中性風流）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-amber-300/90 mb-1">年齡（歲）</label>
+            <input type="number" id="input-age" required min="16" max="55" value="22"
+              class="w-full bg-stone-900/90 border border-amber-700/50 rounded-lg px-3 py-2 text-sm text-amber-100 focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-amber-300/90 mb-1">性格（可點選標籤或自行輸入）</label>
+          <input type="text" id="input-personality" required maxlength="24" placeholder="如：八面玲瓏、沉穩睿智" value="八面玲瓏、重情重義"
+            class="w-full bg-stone-900/90 border border-amber-700/50 rounded-lg px-3 py-2 text-sm text-amber-100 focus:outline-none focus:border-amber-400 mb-2" />
+          <div class="flex flex-wrap gap-1.5" id="personality-tags">
+            <button type="button" class="tag-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">八面玲瓏</button>
+            <button type="button" class="tag-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">沉穩內斂</button>
+            <button type="button" class="tag-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">風流倜儻</button>
+            <button type="button" class="tag-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">精打細算</button>
+            <button type="button" class="tag-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">豪爽仗義</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-amber-300/90 mb-1">外貌描述</label>
+          <input type="text" id="input-appearance" required maxlength="40" placeholder="描寫你的眉眼氣質..." value="劍眉星目，雖衣衫褴褸卻難掩清雋氣度"
+            class="w-full bg-stone-900/90 border border-amber-700/50 rounded-lg px-3 py-2 text-sm text-amber-100 focus:outline-none focus:border-amber-400 mb-2" />
+          <div class="flex flex-wrap gap-1.5" id="appearance-tags">
+            <button type="button" class="app-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">劍眉星目，氣度不凡</button>
+            <button type="button" class="app-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">明眸皓齒，顧盼生輝</button>
+            <button type="button" class="app-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">溫潤如玉，書卷氣濃</button>
+            <button type="button" class="app-btn text-xs px-2.5 py-1 rounded-md bg-stone-800/90 border border-amber-800/40 text-stone-300 hover:border-amber-400 hover:text-amber-200">英氣勃發，神采奕奕</button>
+          </div>
+        </div>
+
+        <div class="pt-3 flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <button type="button" id="btn-load-save" class="hidden w-full sm:w-auto btn-ancient px-5 py-2.5 rounded-xl text-sm font-semibold">
+            讀取舊存檔繼續人生
+          </button>
+          <button type="button" onclick="openSaveManager()" class="w-full sm:w-auto btn-ancient px-5 py-2.5 rounded-xl text-sm font-semibold">
+            📂 存檔管理／匯入
+          </button>
+          <button type="submit" class="w-full sm:flex-1 btn-cinnabar py-3 px-6 rounded-xl text-base font-bold tracking-widest shadow-lg">
+            《 確 認 》 綁定系統入唐
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 系統綁定過場彈窗 ==================== -->
+  <div id="binding-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="scroll-box system-glow rounded-2xl max-w-lg w-full p-6 sm:p-8 text-center space-y-5">
+      <div class="w-16 h-16 mx-auto rounded-full bg-amber-500/10 border-2 border-amber-400 flex items-center justify-center text-amber-300 text-2xl font-bold">
+        ☯
+      </div>
+      <h2 class="font-calligraphy text-2xl sm:text-3xl text-amber-300 tracking-wider">系統神魂綁定成功！</h2>
+      <div id="binding-log" class="bg-stone-950/80 border border-amber-700/40 rounded-xl p-4 text-left text-xs sm:text-sm text-stone-300 space-y-2 leading-relaxed">
+        <!-- 動態填入綁定訊息與新手禮包 -->
+      </div>
+      <button id="btn-enter-game" class="w-full btn-cinnabar py-3 rounded-xl font-bold tracking-widest text-sm sm:text-base">
+        開啟《會館養成人生》
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 遊戲主畫面 ==================== -->
+  <div id="game-screen" class="hidden min-h-screen flex flex-col max-w-7xl mx-auto p-2 sm:p-4 gap-3">
+    
+    <!-- 頂部狀態欄：會館、銀兩、時間、聲望、快捷操作 -->
+    <header class="scroll-box rounded-xl p-3 sm:px-5 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- 左側：角色與會館基礎資訊 -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-700/40 to-stone-900 border border-amber-500/50 flex items-center justify-center font-calligraphy text-xl text-amber-300">
+            館
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="hdr-hall-name" class="font-bold text-amber-200 text-base sm:text-lg">無名破爛會館</span>
+              <span id="hdr-hall-level" class="text-xs px-2 py-0.5 rounded bg-amber-900/70 border border-amber-600/40 text-amber-300">Lv.1 破爛草棚</span>
+              <button onclick="openRenameModal()" title="修改會館匾額" class="text-xs text-stone-400 hover:text-amber-300 underline">題匾</button>
+            </div>
+            <div class="text-xs text-stone-400 flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
+              <span>館主：<strong id="hdr-player-name" class="text-stone-200">沈長安</strong></span>
+              <span>身份：<span id="hdr-player-title" class="text-amber-300/90">破落會館館主</span></span>
+              <span>聲望：<strong id="hdr-reputation" class="text-emerald-400">12</strong> <span id="hdr-rep-rank" class="text-stone-400">(籍籍無名)</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：時間系統與銀兩系統 -->
+      <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-4 border-t lg:border-t-0 pt-2 lg:pt-0 border-stone-800">
+        <!-- 時間系統 -->
+        <div class="bg-stone-950/80 border border-amber-800/40 rounded-lg px-3 py-1.5">
+          <div class="text-[11px] text-stone-400 flex items-center gap-1.5">
+            <span>大唐曆法</span>
+            <span id="hdr-time-period" class="px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 font-semibold">辰時 · 晨</span>
+          </div>
+          <div id="hdr-datetime" class="text-xs sm:text-sm font-semibold text-amber-100 tracking-wide">
+            公元 628 年 3 月 12 日, 08 點 00 分
+          </div>
+        </div>
+
+        <!-- 銀兩系統 -->
+        <div class="bg-stone-950/80 border border-amber-600/50 rounded-lg px-3 py-1.5">
+          <div class="text-[11px] text-amber-400/80">會館庫銀（1兩=10錢=10000文）</div>
+          <div id="hdr-money" class="text-xs sm:text-sm font-bold text-amber-300 tracking-wider">
+            05兩 00錢 0000文
+          </div>
+        </div>
+
+        <!-- 系統《功能》與存檔按鈕 -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleFunctionDrawer()" class="btn-cinnabar px-3 py-2 rounded-lg text-xs sm:text-sm font-bold tracking-wider shadow">
+            《功能》
+          </button>
+          <span id="save-indicator" class="hidden md:inline text-[10px] text-stone-500"></span>
+          <button onclick="saveGame(true)" title="立即存檔" class="btn-ancient px-2.5 py-2 rounded-lg text-xs">
+            存檔
+          </button>
+          <button onclick="openSaveManager()" title="存檔管理（欄位／匯出／匯入）" class="btn-ancient px-2.5 py-2 rounded-lg text-xs">
+            📂
+          </button>
+          <button onclick="toggleSound()" id="btn-sound" title="音效開關" class="btn-ancient px-2.5 py-2 rounded-lg text-xs">
+            🔊
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主體內容區：左側劇情小說與活人感互動 / 右側多功能系統面板 -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3">
+      
+      <!-- 左側欄（7/12）：劇情小說互動舞台 -->
+      <section class="lg:col-span-7 scroll-box rounded-xl flex flex-col overflow-hidden min-h-[540px]">
+        <!-- 場景標題列 -->
+        <div class="bg-stone-950/90 border-b border-amber-800/40 px-4 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="scene-location" class="font-bold text-amber-200 text-sm">長安城 · 西市邊陲 · 破爛會館前廳</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-stone-400">主線進度：</span>
+            <span id="scene-main-quest-badge" class="text-amber-300 font-semibold">第一章 · 站穩腳跟</span>
+          </div>
+        </div>
+
+        <!-- 劇情小說紀錄捲軸區 -->
+        <div id="story-log" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 max-h-[430px] sm:max-h-[480px]">
+          <!-- 動態劇情段落將插入此處 -->
+        </div>
+
+        <!-- 活人感自由對話 / 指令輸入欄 -->
+        <div class="bg-stone-950/70 border-t border-stone-800/90 px-3 py-2 flex items-center gap-2">
+          <input type="text" id="chat-input" placeholder="輸入《功能》呼叫系統，或對眼前人物說話、下達經營指令..."
+            class="flex-1 bg-stone-900/90 border border-amber-800/50 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-amber-100 focus:outline-none focus:border-amber-400" />
+          <button onclick="handleFreeInput()" class="btn-ancient px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">
+            傳音 / 執行
+          </button>
+        </div>
+
+        <!-- 行動選項按鈕區 -->
+        <div class="bg-stone-950/95 border-t border-amber-800/40 p-3">
+          <div class="text-[11px] text-amber-400/80 mb-2 flex items-center justify-between">
+            <span>【抉擇與日常行動】</span>
+            <span id="action-hint" class="text-stone-400">每次行動將推進時辰並觸發市井見聞</span>
+          </div>
+          <div id="story-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- 動態選項按鈕 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側欄（5/12）：系統功能切換與詳細面板 -->
+      <section id="system-panel" class="lg:col-span-5 scroll-box rounded-xl flex flex-col overflow-hidden">
+        <!-- 系統功能導航標籤列 -->
+        <div class="bg-stone-950/90 border-b border-amber-800/40 p-2">
+          <div class="grid grid-cols-5 gap-1.5 text-xs" id="system-tabs">
+            <button data-tab="status" class="sys-tab tab-active py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center">狀態裝備</button>
+            <button data-tab="hall" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center">會館地圖</button>
+            <button data-tab="girls" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center">姑娘芳華</button>
+            <button data-tab="menu" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center">菜單後廚</button>
+            <button data-tab="warehouse" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center">倉庫行囊</button>
+            <button data-tab="ledger" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center">銀兩帳冊</button>
+            <button data-tab="staff" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center">員工名錄</button>
+            <button data-tab="quests" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center relative">
+              任務卷宗
+              <span id="quest-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500"></span>
+            </button>
+            <button data-tab="reputation" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-stone-300 font-semibold text-center">聲望官場</button>
+            <button data-tab="help" class="sys-tab py-1.5 px-1 rounded-lg border border-stone-700/80 text-amber-300 font-semibold text-center">《功能》</button>
+          </div>
+        </div>
+
+        <!-- 系統面板內容動態渲染區 -->
+        <div id="tab-content" class="flex-1 p-3.5 sm:p-4 overflow-y-auto max-h-[600px] space-y-3 text-sm">
+          <!-- 動態內容 -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== 修改會館匾額彈窗 ==================== -->
+  <div id="save-modal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto bg-stone-950 border border-amber-700/60 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-amber-300 text-sm">📜 天命玉簡 · 存檔管理</h3>
+        <button onclick="closeSaveManager()" class="btn-ancient px-2.5 py-1 rounded-lg text-xs">✕ 關閉</button>
+      </div>
+      <div id="save-modal-body" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+  <input type="file" id="save-file-input" accept=".json,application/json,text/plain" class="hidden">
+
+  <div id="rename-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="scroll-box rounded-2xl max-w-md w-full p-6 space-y-4">
+      <h3 class="font-calligraphy text-2xl text-amber-300">親題會館匾額</h3>
+      <p class="text-xs text-stone-300">為你的會館取一個響亮的名字，日後名動長安，全靠此匾！</p>
+      <input type="text" id="rename-input" maxlength="12" placeholder="如：醉月軒、長安雅集、清風會館"
+        class="w-full bg-stone-900 border border-amber-600/60 rounded-lg px-3 py-2 text-amber-100 text-sm focus:outline-none focus:border-amber-400" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeRenameModal()" class="btn-ancient px-4 py-2 rounded-lg text-xs">取消</button>
+        <button onclick="confirmRenameHall()" class="btn-cinnabar px-4 py-2 rounded-lg text-xs font-bold">懸掛新匾</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 系統《功能》總覽快速彈窗 ==================== -->
+  <div id="function-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="scroll-box rounded-2xl max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-amber-800/50 pb-3">
+        <h3 class="font-calligraphy text-2xl text-amber-300">❖ 天命會館系統 · 功能總覽 ❖</h3>
+        <button onclick="toggleFunctionDrawer()" class="text-stone-400 hover:text-amber-200 text-lg">✕</button>
+      </div>
+      <p class="text-xs text-stone-300 leading-relaxed">
+        *系統提示：宿主可隨時點擊下方功能模組查看會館詳情，或於劇情對話欄輸入指令與大唐人物自由互動。*
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+        <button onclick="jumpToTab('status')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">1. 狀態與裝備</div>
+          <div class="text-stone-400 text-[11px]">命格屬性與六大穿戴槽位</div>
+        </button>
+        <button onclick="jumpToTab('hall')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">2. 會館與地圖</div>
+          <div class="text-stone-400 text-[11px]">格局修繕與長安坊市出行</div>
+        </button>
+        <button onclick="jumpToTab('girls')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">3. 姑娘養成系統</div>
+          <div class="text-stone-400 text-[11px]">才藝訓練、路線與妝容衣裳</div>
+        </button>
+        <button onclick="jumpToTab('menu')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">4. 菜單與後廚</div>
+          <div class="text-stone-400 text-[11px]">唐風珍饈定價與研發開張</div>
+        </button>
+        <button onclick="jumpToTab('warehouse')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">5. 倉庫四大行囊</div>
+          <div class="text-stone-400 text-[11px]">物品、食材、裝備、其他欄</div>
+        </button>
+        <button onclick="jumpToTab('ledger')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">6. 銀兩收支帳冊</div>
+          <div class="text-stone-400 text-[11px]">兩錢文精確記帳明細</div>
+        </button>
+        <button onclick="jumpToTab('staff')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">7. 員工名錄調度</div>
+          <div class="text-stone-400 text-[11px]">招募夥計、廚娘與護院</div>
+        </button>
+        <button onclick="jumpToTab('quests')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">8. 主線與支線任務</div>
+          <div class="text-stone-400 text-[11px]">十章主線劇情與多樣支線</div>
+        </button>
+        <button onclick="jumpToTab('reputation')" class="btn-ancient p-3 rounded-xl text-left">
+          <div class="font-bold text-amber-300 mb-0.5">9. 聲望與官場交際</div>
+          <div class="text-stone-400 text-[11px]">名聲威望與盛會籌備</div>
+        </button>
+      </div>
+      <div class="pt-2 border-t border-stone-800 flex justify-between items-center text-xs">
+        <button onclick="openSaveManager()" class="text-amber-300 hover:text-amber-200 underline">📂 存檔管理（欄位／匯出／匯入）</button>
+        <button onclick="toggleFunctionDrawer()" class="btn-cinnabar px-4 py-1.5 rounded-lg font-semibold">返回會館</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 核心遊戲邏輯腳本 ==================== -->
+  <script>
+    // ==================== Web Audio API 古風/系統音效引擎 ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.25, gainVal = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(gainVal, audioCtx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSystemBindSound() {
+      // 古風五聲音階 (宮商角徵羽) + 系統提示和弦
+      const notes = [523.25, 587.33, 659.25, 783.99, 1046.50];
+      notes.forEach((n, i) => playTone(n, 'triangle', 0.45, 0.09, i * 0.11));
+    }
+
+    function playCoinSound() {
+      playTone(1318.5, 'sine', 0.18, 0.07, 0);
+      playTone(1760.0, 'sine', 0.28, 0.07, 0.08);
+    }
+
+    function playClickSound() {
+      playTone(440, 'triangle', 0.12, 0.04, 0);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playClickSound();
+    }
+
+    // ==================== 貨幣換算工具 (1兩 = 10錢 = 10000文, 1錢 = 1000文) ====================
+    // 為了精確計算，內部以「文 (wen)」為最小單位儲存！
+    // 1錢 = 1000文, 1兩 = 10錢 = 10000文
+    function formatMoney(totalWen) {
+      const sign = totalWen < 0 ? '-' : '';
+      const abs = Math.abs(Math.floor(totalWen));
+      const liang = Math.floor(abs / 10000);
+      const qian = Math.floor((abs % 10000) / 1000);
+      const wen = abs % 1000;
+      return `${sign}${String(liang).padStart(2, '0')}兩 ${String(qian).padStart(2, '0')}錢 ${String(wen).padStart(4, '0')}文`;
+    }
+
+    function formatShortMoney(totalWen) {
+      const abs = Math.abs(Math.floor(totalWen));
+      const liang = Math.floor(abs / 10000);
+      const qian = Math.floor((abs % 10000) / 1000);
+      const wen = abs % 1000;
+      let parts = [];
+      if (liang > 0) parts.push(`${liang}兩`);
+      if (qian > 0) parts.push(`${qian}錢`);
+      if (wen > 0 || parts.length === 0) parts.push(`${wen}文`);
+      return parts.join('');
+    }
+
+    // ==================== 遊戲核心資料狀態 ====================
+    let gameState = null;
+    let activeTab = 'status';
+
+    const EXTRA_INGREDIENTS = [
+      { id: 'ing_rice', name: '江南粳米', desc: '製作糕點與粥羹的上等米糧。' },
+      { id: 'ing_fish', name: '洛水鮮鯉', desc: '清晨現撈的肥美鯉魚，可作膾、可作羹。' },
+      { id: 'ing_fruit', name: '時令鮮果', desc: '櫻桃、葡萄等時令鮮果，製作點心與佳釀的好材料。' }
+    ];
+    const EXTRA_DISHES = [
+      { id: 'dish_5', name: '桂花蜜糕', category: '點心', priceWen: 180, ingId: 'ing_rice', unlocked: true, unlockKitchen: 1, popularity: 38, desc: '糯米蒸製、桂花入味，甜而不膩的閨閣點心。' },
+      { id: 'dish_6', name: '胡椒湯餅', category: '麵食', priceWen: 320, ingId: 'ing_flour', unlocked: false, unlockKitchen: 2, popularity: 30, desc: '手擀湯餅配西域胡椒熬湯，暖身驅寒。' },
+      { id: 'dish_7', name: '長安金齏鱠魚', category: '名菜', priceWen: 780, ingId: 'ing_fish', unlocked: false, unlockKitchen: 2, popularity: 32, desc: '鯉魚切絲如雪，蘸金齏玉鱠醬汁，唐人宴飲名菜。' },
+      { id: 'dish_8', name: '櫻桃畢羅', category: '點心', priceWen: 420, ingId: 'ing_fruit', unlocked: false, unlockKitchen: 3, popularity: 28, desc: '櫻桃入餡的唐式酥點，春日限定，一籠難求。' },
+      { id: 'dish_9', name: '涼州葡萄美酒', category: '佳釀', priceWen: 1100, ingId: 'ing_fruit', unlocked: false, unlockKitchen: 3, popularity: 25, desc: '西域葡萄釀成，色如血玉，配夜光杯別有風味。' },
+      { id: 'dish_10', name: '燒尾八珍宴', category: '宴席', priceWen: 2200, ingId: 'ing_mutton', unlocked: false, unlockKitchen: 4, popularity: 20, desc: '集羊、魚、禽、點心於一席的盛宴，專供達官顯貴。' }
+    ];
+
+    // 舊存檔補齊新菜單、新食材，並依後廚等級刷新解鎖狀態
+    function ensureGameData() {
+      const g = gameState;
+      if (!g) return;
+      EXTRA_INGREDIENTS.forEach(i => {
+        if (!g.warehouse.ingredients.some(x => x.id === i.id)) g.warehouse.ingredients.push(Object.assign({}, i, { qty: 0 }));
+      });
+      EXTRA_DISHES.forEach(d => {
+        if (!g.menu.some(x => x.id === d.id)) g.menu.push(Object.assign({}, d, { unlocked: false }));
+      });
+      const base = { dish_1: 1, dish_2: 1, dish_3: 1, dish_4: 2 };
+      g.menu.forEach(d => {
+        if (!d.unlockKitchen) d.unlockKitchen = base[d.id] || 1;
+        if (d.id === 'dish_4') d.desc = '酒色如琥珀，醇厚回甘。';
+      });
+      refreshMenuUnlocks();
+    }
+
+    function refreshMenuUnlocks() {
+      const k = (gameState.hall.rooms.find(r => r.id === 'kitchen') || {}).level || 1;
+      gameState.menu.forEach(d => { if (!d.unlocked && k >= (d.unlockKitchen || 1)) d.unlocked = true; });
+    }
+
+        const DEFAULT_STATE = () => ({
+      player: {
+        name: '沈長安',
+        gender: '男',
+        age: 22,
+        personality: '八面玲瓏、重情重義',
+        appearance: '劍眉星目，雖衣衫褴褸卻難掩清雋氣度',
+        title: '破落會館館主',
+        background: '現代意外轉生至架空盛唐貞觀二年，於長安西市邊陲破爛會館前甦醒，身負天命系統。',
+        level: 1,
+        exp: 0,
+        nextExp: 100,
+        stats: {
+          charm: 15,      // 魅力
+          diplomacy: 14,  // 交際
+          management: 16, // 管理
+          culture: 12     // 才學
+        },
+        equipment: {
+          head: null,
+          top: { id: 'eq_top_1', name: '青布粗麻短衫', slot: 'top', desc: '新手禮包贈送，雖樸素卻乾淨整潔。', bonus: { management: 2 }, icon: '👕' },
+          pants: { id: 'eq_pants_1', name: '皂色耐磨長褲', slot: 'pants', desc: '適合在市井奔波走動的粗布長褲。', bonus: { management: 1 }, icon: '👖' },
+          shawl: null,
+          wrist: { id: 'eq_wrist_1', name: '系統印記木鐲', slot: 'wrist', desc: '綁定系統時凝結的古樸木鐲，隱隱散發暖意。', bonus: { charm: 2, diplomacy: 2 }, icon: '📿' },
+          shoes: { id: 'eq_shoes_1', name: '千層底布鞋', slot: 'shoes', desc: '走遍長安街巷也不磨腳的布鞋。', bonus: { diplomacy: 1 }, icon: '👞' }
+        }
+      },
+      time: {
+        year: 628,
+        month: 3,
+        day: 12,
+        hour: 8,
+        minute: 0,
+        dayCount: 1
+      },
+      moneyWen: 50000, // 初始新手禮包：5兩 = 50000文
+      hall: {
+        name: '無名破爛會館',
+        renamed: false,
+        level: 1,
+        levelTitle: '破爛草棚',
+        cleanliness: 35, // 整潔度 0-100
+        rooms: [
+          { id: 'lobby', name: '前廳大堂', level: 1, maxLevel: 5, status: '桌椅缺腿、屋頂微漏', upgradeCost: 25000, woodReq: 2, desc: '會館門面，提升等級可容納更多賓客並增加每次營業收益。' },
+          { id: 'kitchen', name: '煙火後廚', level: 1, maxLevel: 5, status: '土灶斑駁、勉可生火', upgradeCost: 20000, woodReq: 2, desc: '烹製唐風佳餚之所，升級可解鎖高級菜譜並提高菜品收益。' },
+          { id: 'private', name: '竹影雅間', level: 0, maxLevel: 5, status: '荒廢堆滿雜物（未開放）', upgradeCost: 40000, woodReq: 3, desc: '專供文人雅士與官員私聚的包廂，修繕後可接待貴客！' },
+          { id: 'courtyard', name: '聽雨後院', level: 1, maxLevel: 5, status: '雜草叢生、僅有兩間廂房', upgradeCost: 30000, woodReq: 2, desc: '姑娘們排練才藝與休息之處，升級可提升姑娘訓練效率與容納人數。' }
+        ]
+      },
+      reputation: {
+        score: 12,
+        folk: 15,      // 百姓口碑
+        scholar: 5,    // 文人評價
+        official: 5,   // 官府關係
+        eventsJoined: []
+      },
+      warehouse: {
+        items: [
+          { id: 'item_wood', name: '修繕杉木料', qty: 3, desc: '用於修繕與升級會館房間的優質木材。', usable: false },
+          { id: 'item_incense', name: '安神龍腦香', qty: 2, desc: '點燃後令會館滿室生香，使用可立即提升會館整潔度+25與聲望+5。', usable: true, effect: 'incense' },
+          { id: 'item_tea_gift', name: '蜀地蒙頂茶餅', qty: 1, desc: '拜訪文人或官員時的絕佳伴手禮，可大幅提升好感。', usable: false }
+        ],
+        ingredients: [
+          { id: 'ing_flour', name: '關中精白麵粉', qty: 8, desc: '製作胡餅、湯餅的基礎食材。' },
+          { id: 'ing_mutton', name: '隴右鮮羊肉', qty: 5, desc: '唐人最愛的肉食，可炙烤或煮羹。' },
+          { id: 'ing_tea', name: '春採嫩茶葉', qty: 6, desc: '煮煎唐代清茶的必備茶葉。' },
+          { id: 'ing_wine', name: '新豐酒麴米漿', qty: 4, desc: '釀製甘醇美酒的原料。' },
+          ...EXTRA_INGREDIENTS.map(i => Object.assign({}, i, { qty: i.id === 'ing_rice' ? 4 : 0 }))
+        ],
+        equipments: [
+          { id: 'eq_shawl_1', name: '月白素紗披帛', slot: 'shawl', desc: '輕盈飄逸的唐風披帛，平添幾分風雅氣質。', bonus: { charm: 4, culture: 3 }, icon: '🧣' },
+          { id: 'eq_head_1', name: '青玉竹節冠', slot: 'head', desc: '溫潤青玉雕琢的髮冠，令文人雅士刮目相看。', bonus: { culture: 5, diplomacy: 2 }, icon: '👑' }
+        ],
+        others: [
+          { id: 'oth_deed', name: '西市永業坊會館地契', qty: 1, desc: '泛黃的官府紅印地契，證明你對這座破爛會館擁有合法產權。' },
+          { id: 'oth_recipe_book', name: '《食珍錄·殘卷》', qty: 1, desc: '新手禮包開出的唐代食譜，記載了胡餅與炙羊肉的秘製火候。' }
+        ]
+      },
+      girls: [
+        {
+          id: 'girl_1',
+          name: '柳如煙',
+          age: 18,
+          origin: '原為太常寺樂工之女，家道中落流落西市，被你收留於會館。',
+          talentType: '古琴 · 詩詞',
+          talentScore: 32,
+          charm: 45,
+          route: '清雅才女',
+          practiceDays: 1,
+          outfit: '藕荷色齊胸襦裙',
+          makeup: '淡掃蛾眉 · 珍珠妝',
+          mood: '感激而堅定',
+          assigned: true
+        }
+      ],
+      staff: [
+        {
+          id: 'staff_1',
+          name: '周老實',
+          age: 46,
+          role: '老帳房兼跑堂',
+          skill: 38,
+          loyalty: 85,
+          dailyWageWen: 500, // 每日500文
+          bio: '守了這座破會館十年的老夥計，算盤打得極精，忠心耿耿。'
+        }
+      ],
+      menu: [
+        { id: 'dish_1', name: '芝麻胡餅', category: '點心', priceWen: 120, ingId: 'ing_flour', unlocked: true, unlockKitchen: 1, popularity: 40, desc: '外酥裡嫩、灑滿胡麻的長安街頭招牌麵點。' },
+        { id: 'dish_2', name: '春江花月煎茶', category: '茶飲', priceWen: 250, ingId: 'ing_tea', unlocked: true, unlockKitchen: 1, popularity: 35, desc: '依陸羽煎茶法烹煮，湯色碧綠，清香撲鼻。' },
+        { id: 'dish_3', name: '胡麻炙羊肉', category: '名菜', priceWen: 650, ingId: 'ing_mutton', unlocked: true, unlockKitchen: 1, popularity: 55, desc: '炭火慢炙，佐以西域孜然與胡麻，滿堂飄香。' },
+        { id: 'dish_4', name: '新豐琥珀美酒', category: '佳釀', priceWen: 900, ingId: 'ing_wine', unlocked: false, unlockKitchen: 2, popularity: 20, desc: '酒色如琥珀，醇厚回甘。' },
+        ...EXTRA_DISHES.map(d => Object.assign({}, d))
+      ],
+      ledger: [
+        {
+          time: '貞觀二年 3月12日 08:00',
+          type: '收入',
+          item: '《天命系統》新手啟程禮包發放',
+          amountWen: 50000,
+          balanceWen: 50000
+        }
+      ],
+      questLog: { v: 2, stage: 1, completed: {}, unseen: 0 },
+      flags: {
+        openBusinessCount: 0,
+        visitYamenCount: 0,
+        trainCount: 0,
+        researchCount: 0,
+        restCount: 0,
+        cleanCount: 0,
+        qujiangCount: 0,
+        sponsorCount: 0,
+        marketBuyCount: 0,
+        recruitedSecondGirl: false,
+        currentLocation: '長安城 · 西市邊陲 · 會館前廳'
+      },
+      storyHistory: []
+    });
+
+    // ==================== 初始化畫面事件綁定 ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 檢查是否有存檔（含舊版自動遷移）
+      migrateLegacySave();
+      refreshContinueButton();
+      document.getElementById('save-file-input').addEventListener('change', onSaveFileChosen);
+
+      // 性格標籤快速填入
+      document.querySelectorAll('.tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playClickSound();
+          document.getElementById('input-personality').value = btn.textContent;
+        });
+      });
+
+      // 外貌標籤快速填入
+      document.querySelectorAll('.app-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playClickSound();
+          document.getElementById('input-appearance').value = btn.textContent;
+        });
+      });
+
+      // 繼續人生（讀取最新一份存檔）
+      document.getElementById('btn-load-save').addEventListener('click', () => {
+        const best = findLatestSlot();
+        if (!best) { showToast('找不到可讀取的存檔。', 'red'); return; }
+        loadSlot(best.slot);
+      });
+
+      // 提交初始化表單 -> 系統綁定動畫
+      document.getElementById('init-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        playSystemBindSound();
+
+        const name = document.getElementById('input-name').value.trim() || '沈長安';
+        const gender = document.getElementById('input-gender').value;
+        const age = parseInt(document.getElementById('input-age').value, 10) || 22;
+        const personality = document.getElementById('input-personality').value.trim() || '八面玲瓏';
+        const appearance = document.getElementById('input-appearance').value.trim() || '氣度不凡';
+
+        gameState = DEFAULT_STATE();
+        gameState.player.name = name;
+        gameState.player.gender = gender;
+        gameState.player.age = age;
+        gameState.player.personality = personality;
+        gameState.player.appearance = appearance;
+
+        // 顯示系統綁定彈窗
+        const logBox = document.getElementById('binding-log');
+        logBox.innerHTML = `
+          <p class="text-amber-300 font-bold">【叮！檢測到異世神魂波動，命格驗證通過！】</p>
+          <p>▪ 宿主姓名：<span class="text-amber-100 font-semibold">${escapeHtml(name)}</span>（${escapeHtml(gender)}，${age}歲）</p>
+          <p>▪ 性格稟賦：<span class="text-amber-100">${escapeHtml(personality)}</span></p>
+          <p>▪ 容貌氣韻：<span class="text-amber-100">${escapeHtml(appearance)}</span></p>
+          <div class="border-t border-amber-800/50 my-2 pt-2">
+            <p class="text-emerald-400 font-bold mb-1">🎁 自動發放《新手啟程大禮包》：</p>
+            <ul class="list-disc list-inside text-xs space-y-1 text-stone-300">
+              <li>啟動庫銀：<span class="text-amber-300 font-semibold">05兩 00錢 0000文</span>（已存入銀兩帳冊）</li>
+              <li>基礎穿戴：青布粗麻短衫、皂色長褲、系統印記木鐲、千層底布鞋</li>
+              <li>行囊物資：修繕杉木料×3、安神龍腦香×2、蜀地蒙頂茶餅×1</li>
+              <li>後廚食材：關中精白麵粉×8、隴右鮮羊肉×5、春採嫩茶葉×6、酒麴×4</li>
+              <li>隨行班底：老帳房【周老實】、樂工才女【柳如煙】</li>
+            </ul>
+          </div>
+          <p class="text-xs text-amber-400/90 italic">*系統提示：本系統將輔助您的一切資訊功能，需要顯示功能請輸入《功能》或點擊右上角《功能》按鈕。*</p>
+        `;
+
+        document.getElementById('binding-modal').classList.remove('hidden');
+      });
+
+      // 進入主遊戲畫面
+      document.getElementById('btn-enter-game').addEventListener('click', () => {
+        playClickSound();
+        document.getElementById('binding-modal').classList.add('hidden');
+        document.getElementById('init-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+
+        // 寫入第一章序幕劇情
+        pushStoryBlock({
+          speaker: '【序幕 · 貞觀二年春】',
+          location: '長安城 · 西市邊陲 · 破爛會館前廳',
+          paragraphs: [
+            `晨光微熹，透過漏風的窗欞灑在佈滿灰塵的青磚地上。你拍了拍身上的塵土，看著腦海中懸浮的淡金色系統光幕，終於確定自己真真切切地活在了這個架空的大唐盛世。`,
+            `「咳咳……少東家，您可算醒了！」一名身穿打補丁青衫、頭髮花白的老者端著一碗熱水快步走來，眼眶微紅，「昨夜您昏倒在咱們會館門前，老朽周老實還以為……還好老天保佑！只是這會館欠了坊間不少修繕錢，匾額都裂成兩半了，您看這往後的日子可怎麼過啊？」`,
+            `此時，後院廊下傳來一陣清越卻略帶拘謹的古琴聲。一位身著素雅藕荷色襦裙的少女抱琴走來，福了一禮，聲如珠玉：「小女子柳如煙，承蒙東家收留。若東家有意重振會館，如煙願以琴藝佐茶，替會館招攬雅客。」`
+          ],
+          choices: getDefaultChoices()
+        });
+
+        saveGame(false);
+        renderAll();
+      });
+
+      // 系統面板分頁切換
+      document.querySelectorAll('.sys-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playClickSound();
+          activeTab = btn.getAttribute('data-tab');
+          updateTabUI();
+          renderTabContent();
+        });
+      });
+
+      // 對話框 Enter 鍵送出
+      document.getElementById('chat-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleFreeInput();
+        }
+      });
+    });
+
+    // ==================== 劇情推進與「活人感」事件引擎 ====================
+    function getDefaultChoices() {
+      return [
+        {
+          text: '🏮 開門迎客：生火烹茶，正式營業',
+          desc: '消耗食材賺取銀兩與百姓口碑',
+          action: () => actionOpenBusiness()
+        },
+        {
+          text: '🪈 後院督導：指導柳如煙排練才藝',
+          desc: '提升姑娘才藝與魅力，增進羈絆',
+          action: () => actionTrainGirl()
+        },
+        {
+          text: '🚶 踏出會館：前往長安西市巡街打探',
+          desc: '採買食材、結識市井人物與觸發奇遇',
+          action: () => actionExploreWestMarket()
+        },
+        {
+          text: '🏛️ 備禮拜訪：前往永業坊衙署結交官吏',
+          desc: '打點坊正與不良人，提升官府關係',
+          action: () => actionVisitYamen()
+        },
+        {
+          text: '🍲 後廚鑽研：試製唐風新菜色與酒水',
+          desc: '提升菜品受歡迎度與館主廚藝管理',
+          action: () => actionResearchDish()
+        },
+        {
+          text: '🍵 閉館歇息：盤點今日帳目並休養生息',
+          desc: '推進時辰至次日清晨，結算每日員工工錢',
+          action: () => actionRestNextDay()
+        }
+      ];
+    }
+
+    function pushStoryBlock({ speaker, location, paragraphs, choices, keepChoices }) {
+      if (location) {
+        gameState.flags.currentLocation = location;
+        document.getElementById('scene-location').textContent = location;
+      }
+
+      const logEl = document.getElementById('story-log');
+      const block = document.createElement('article');
+      block.className = 'animate-story bg-stone-950/65 border border-amber-900/40 rounded-xl p-4 space-y-2.5';
+
+      const timeStr = `貞觀二年 ${gameState.time.month}月${gameState.time.day}日 ${String(gameState.time.hour).padStart(2, '0')}:${String(gameState.time.minute).padStart(2, '0')}`;
+      
+      let html = `
+        <div class="flex items-center justify-between text-xs border-b border-stone-800/90 pb-1.5">
+          <span class="font-bold text-amber-300">${escapeHtml(speaker)}</span>
+          <span class="text-stone-500">${timeStr}</span>
+        </div>
+      `;
+
+      paragraphs.forEach(p => {
+        html += `<p class="novel-paragraph text-xs sm:text-sm text-stone-200">${p}</p>`;
+      });
+
+      block.innerHTML = html;
+      logEl.appendChild(block);
+
+      // 保持最多 25 條紀錄避免 DOM 過重
+      while (logEl.children.length > 25) {
+        logEl.removeChild(logEl.firstChild);
+      }
+      logEl.scrollTop = logEl.scrollHeight;
+
+      // 渲染行動選項
+      if (keepChoices) return; // 任務通知僅追加劇情，不覆蓋目前的行動選項
+      const choicesEl = document.getElementById('story-choices');
+      choicesEl.innerHTML = '';
+      (choices || getDefaultChoices()).forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-ancient p-2.5 rounded-xl text-left flex flex-col justify-between';
+        btn.innerHTML = `
+          <span class="text-xs sm:text-sm font-bold text-amber-200">${escapeHtml(ch.text)}</span>
+          ${ch.desc ? `<span class="text-[11px] text-stone-400 mt-0.5">${escapeHtml(ch.desc)}</span>` : ''}
+        `;
+        btn.addEventListener('click', () => {
+          playClickSound();
+          ch.action();
+        });
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    // 自由輸入對話 / 《功能》觸發
+    function handleFreeInput() {
+      const inputEl = document.getElementById('chat-input');
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+      inputEl.value = '';
+      playClickSound();
+
+      if (raw === '功能' || raw === '《功能》') {
+        toggleFunctionDrawer();
+        pushStoryBlock({
+          speaker: '【天命會館系統】',
+          paragraphs: [
+            `*系統：已為宿主展開全功能管理介面！您可隨時查閱狀態、銀兩帳冊、姑娘進度、菜單後廚與長安坊市地圖。*`
+          ],
+          choices: getDefaultChoices()
+        });
+        return;
+      }
+
+      // 活人感NPC即時回應引擎
+      const replies = [
+        `周老實停下手中的算盤，笑呵呵地搓著手道：「東家說的是！咱們這破會館雖小，可只要人心齊，哪有做不成的買賣？老朽這就去把門檻再擦亮些！」`,
+        `柳如煙聞言微微頷首，指尖輕撥琴弦，發出一聲清越泛音：「東家思慮周全，既有這般氣魄，如煙定當全力相助，不負東家知遇之恩。」`,
+        `門外路過一位挑擔的胡商探頭張望，操著生硬的漢話笑道：「哎呀，這位掌櫃好生風趣！你們這兒的炙羊肉若是香，明日我帶商隊兄弟都來捧場！」`,
+        `腦海中的系統微光一閃：*系統記錄了宿主的話語，您的【交際】與【管理】氣場在潛移默化中有所提升（經驗 +5）。*`
+      ];
+      const chosenReply = replies[Math.floor(Math.random() * replies.length)];
+      gainExp(5);
+
+      pushStoryBlock({
+        speaker: `【${escapeHtml(gameState.player.name)} · 館主言行】`,
+        paragraphs: [
+          `你環顧會館內外，朗聲說道：「${escapeHtml(raw)}」`,
+          chosenReply
+        ],
+        choices: getDefaultChoices()
+      });
+      renderAll();
+    }
+
+    // ==================== 核心行動實作 ====================
+    function actionOpenBusiness() {
+      // 檢查是否有解鎖且有食材的菜品
+      const availableDishes = gameState.menu.filter(d => {
+        if (!d.unlocked) return false;
+        const ing = gameState.warehouse.ingredients.find(i => i.id === d.ingId);
+        return ing && ing.qty > 0;
+      });
+
+      if (availableDishes.length === 0) {
+        pushStoryBlock({
+          speaker: '【後廚告急 · 周老實】',
+          location: '長安城 · 西市邊陲 · 會館後廚',
+          paragraphs: [
+            `周老實急匆匆從後廚跑出來，苦著臉道：「東家，米缸見底、肉案也空啦！巧婦難為無米之炊，咱們得先去西市採買些食材才能開張迎客呀！」`
+          ],
+          choices: [
+            {
+              text: '🛒 立即前往西市採買基礎食材（花費 800文）',
+              desc: '補充麵粉×4、鮮羊肉×2、嫩茶葉×3',
+              action: () => {
+                if (!spendMoney(800, '西市緊急採買基礎食材')) return;
+                addIngredient('ing_flour', 4);
+                addIngredient('ing_mutton', 2);
+                addIngredient('ing_tea', 3);
+                advanceTime(1, 30);
+                pushStoryBlock({
+                  speaker: '【西市採買歸來】',
+                  paragraphs: [
+                    `你帶著周老實趕往西市早市，挑了上好的關中白麵、新鮮隴右羊肉與春茶滿載而歸。後廚重新升起炊煙，隨時可以開張！`
+                  ],
+                  choices: getDefaultChoices()
+                });
+                renderAll();
+              }
+            },
+            ...getDefaultChoices().slice(2)
+          ]
+        });
+        return;
+      }
+
+      // 消耗食材並計算營業額
+      let totalEarnedWen = 0;
+      let soldSummary = [];
+      const hallBonus = 1 + (gameState.hall.level - 1) * 0.35 + (gameState.hall.cleanliness / 200);
+      const girlBonus = gameState.girls.reduce((acc, g) => acc + (g.assigned ? g.talentScore * 0.01 : 0), 0);
+
+      availableDishes.forEach(dish => {
+        const ing = gameState.warehouse.ingredients.find(i => i.id === d_ingId(dish));
+        if (ing && ing.qty > 0) {
+          const soldCount = Math.min(ing.qty, Math.floor(Math.random() * 2) + 1 + Math.floor(gameState.hall.level / 2));
+          ing.qty -= soldCount;
+          const revenue = Math.round(dish.priceWen * soldCount * (hallBonus + girlBonus));
+          totalEarnedWen += revenue;
+          soldSummary.push(`${dish.name}×${soldCount}`);
+        }
+      });
+
+      function d_ingId(d) { return d.ingId; }
+
+      earnMoney(totalEarnedWen, `會館日常營業收入（${soldSummary.join('、')}）`);
+      gameState.reputation.score += 3;
+      gameState.reputation.folk += 4;
+      gameState.hall.cleanliness = Math.max(10, gameState.hall.cleanliness - 8);
+      gameState.flags.openBusinessCount += 1;
+      gainExp(18);
+      advanceTime(3, 0);
+
+      // 隨機生動客人互動
+      const guestEvents = [
+        `午時剛過，幾名剛從西市卸貨的腳夫循著肉香走進大堂，大口嚼著胡餅讚不絕口：「這家的胡餅烤得真地道，比東頭王記還脆生！」`,
+        `一位身著青衫的落第秀才本只想討碗水喝，聽了柳如煙一曲《陽關三疊》後竟當場落淚，掏出身上僅有的碎銀打賞，直呼「此處雖陋，卻有高山流水之音」！`,
+        `兩名微服的年輕公子哥在角落低聲品茶，臨走前對你拱手笑道：「掌櫃的茶火候極佳，過幾日我們帶幾位詩友再來叨擾。」`
+      ];
+      const randomGuest = guestEvents[Math.floor(Math.random() * guestEvents.length)];
+
+      pushStoryBlock({
+        speaker: `【會館開張 · ${gameState.hall.name}】`,
+        location: `長安城 · ${gameState.hall.name}前廳`,
+        paragraphs: [
+          `你親自站在門口迎客，周老實忙著端茶送餅，柳如煙在屏風後輕撫古琴，悠揚琴聲頓時引得不少行人駐足。`,
+          randomGuest,
+          `本日營業共售出 <span class="text-amber-300 font-semibold">${soldSummary.join('、')}</span>，扣除損耗淨賺 <span class="text-emerald-400 font-bold">${formatShortMoney(totalEarnedWen)}</span>，當地聲望 +3！`
+        ],
+        choices: getDefaultChoices()
+      });
+
+      checkQuestProgress();
+      saveGame(false);
+      renderAll();
+    }
+
+    function actionTrainGirl() {
+      const girl = gameState.girls[0];
+      const courtyardLv = gameState.hall.rooms.find(r => r.id === 'courtyard').level;
+      const gainTalent = 4 + courtyardLv * 2 + Math.floor(gameState.player.stats.culture / 10);
+      const gainCharm = 3 + courtyardLv;
+
+      girl.talentScore += gainTalent;
+      girl.charm += gainCharm;
+      girl.practiceDays += 1;
+      trackFlag('trainCount');
+      gameState.player.stats.culture += 1;
+      gainExp(15);
+      advanceTime(2, 30);
+
+      const scenes = [
+        `聽雨後院裡，海棠花瓣隨風飄落。你結合現代舞台審美與盛唐韻律，指點柳如煙在彈奏《霓裳羽衣曲》片段時融入眼神流轉與身段留白。柳如煙眸光一亮，試彈一遍後驚喜道：「東家之見真乃神來之筆！如此一來，曲意果真靈動了許多！」`,
+        `你在石桌上鋪開宣紙，與柳如煙對坐品茗論詩。你隨口吟出半句現代記憶中的唐詩名句，令她驚為天人，連忙研墨記下，對你的敬佩之情更深了幾分。`,
+        `柳如煙在鏡前試著調整今日的珍珠妝與披帛垂度，回眸問你：「東家覺得，奴家今日這般打扮，可還入得長安雅士的眼？」你微笑點頭，讚她清麗脫俗，她耳根微紅，練琴越發勤奮。`
+      ];
+
+      pushStoryBlock({
+        speaker: `【後院雅訓 · ${girl.name}】`,
+        location: `長安城 · ${gameState.hall.name} · 聽雨後院`,
+        paragraphs: [
+          scenes[Math.floor(Math.random() * scenes.length)],
+          `<span class="text-emerald-400">【養成收穫】${girl.name} 才藝 +${gainTalent}（目前 ${girl.talentScore}），魅力 +${gainCharm}（目前 ${girl.charm}），累計練習 ${girl.practiceDays} 日！</span>`
+        ],
+        choices: getDefaultChoices()
+      });
+
+      checkQuestProgress();
+      saveGame(false);
+      renderAll();
+    }
+
+    function actionExploreWestMarket() {
+      advanceTime(2, 0);
+      gainExp(15);
+
+      pushStoryBlock({
+        speaker: '【長安西市 · 繁華坊市】',
+        location: '長安城 · 西市十字街',
+        paragraphs: [
+          `西市乃大唐天下商賈雲集之地，胡姬酒肆幡旗招展，駝鈴聲與叫賣聲此起彼伏。你穿行在摩肩接踵的人群中，盤算著如何為會館添置所需。`
+        ],
+        choices: [
+          {
+            text: '🥩 採買大宗食材包（花費 1兩20錢）',
+            desc: '麵粉×6、鮮羊肉×4、嫩茶葉×5、酒麴×3',
+            action: () => {
+              if (!spendMoney(12000, '西市採買大宗食材包')) return;
+              trackFlag('marketBuyCount');
+              addIngredient('ing_flour', 6);
+              addIngredient('ing_mutton', 4);
+              addIngredient('ing_tea', 5);
+              addIngredient('ing_wine', 3);
+              pushStoryBlock({
+                speaker: '【西市滿載而歸】',
+                paragraphs: [`你與糧行掌櫃一番討價還價，用實惠價錢買下了滿滿一車新鮮食材，送回會館後廚！`],
+                choices: getDefaultChoices()
+              });
+              renderAll();
+            }
+          },
+          {
+            text: '🐟 採買時鮮食材包（花費 1兩80錢）',
+            desc: '江南粳米×5、洛水鮮鯉×3、時令鮮果×4，供新菜品使用',
+            action: () => {
+              if (!spendMoney(18000, '西市採買時鮮食材包')) return;
+              trackFlag('marketBuyCount');
+              addIngredient('ing_rice', 5);
+              addIngredient('ing_fish', 3);
+              addIngredient('ing_fruit', 4);
+              pushStoryBlock({
+                speaker: '【西市時鮮鋪】',
+                paragraphs: [`你在魚行與果攤前挑挑揀揀，拎著活蹦亂跳的鯉魚與沾著露水的鮮果滿載而歸，後廚夥計們看得直咽口水。`],
+                choices: getDefaultChoices()
+              });
+              renderAll();
+            }
+          },
+          {
+            text: '🪵 購買修繕杉木料×3（花費 1兩50錢）',
+            desc: '用於升級會館房間格局的必備建材',
+            action: () => {
+              if (!spendMoney(15000, '西市木行購買修繕杉木料')) return;
+              trackFlag('marketBuyCount');
+              addItem('item_wood', '修繕杉木料', 3, '用於修繕與升級會館房間的優質木材。', false);
+              pushStoryBlock({
+                speaker: '【西市木行交易】',
+                paragraphs: [`木行老闆見你爽快，額外挑了幾根上好乾燥杉木派夥計送往你的會館。`],
+                choices: getDefaultChoices()
+              });
+              renderAll();
+            }
+          },
+          {
+            text: '💃 打探奇遇：救助落難胡姬舞娘【蘇小小】',
+            desc: gameState.flags.recruitedSecondGirl ? '已招募蘇小小，改為市井閒逛' : '花費 2兩00錢 替她贖回賣身契並收入會館',
+            action: () => {
+              if (gameState.flags.recruitedSecondGirl) {
+                gameState.reputation.score += 2;
+                pushStoryBlock({
+                  speaker: '【西市茶寮閒談】',
+                  paragraphs: [`你在西市茶寮與商販們閒聊，聽聞不少長安城近期的趣聞，當地聲望 +2。`],
+                  choices: getDefaultChoices()
+                });
+                renderAll();
+                return;
+              }
+              if (!spendMoney(20000, '替舞娘蘇小小贖身並簽入會館')) return;
+              gameState.flags.recruitedSecondGirl = true;
+              gameState.girls.push({
+                id: 'girl_2',
+                name: '蘇小小',
+                age: 17,
+                origin: '西域與江南混血舞姬，擅長胡旋舞與琵琶，性格嬌俏靈動。',
+                talentType: '胡旋舞 · 琵琶',
+                talentScore: 38,
+                charm: 52,
+                route: '靈動舞姬',
+                practiceDays: 1,
+                outfit: '石榴紅織金舞裙',
+                makeup: '花鈿紅妝 · 灼灼桃花',
+                mood: '雀躍歡喜',
+                assigned: true
+              });
+              gameState.reputation.score += 8;
+              pushStoryBlock({
+                speaker: '【西市奇遇 · 佳人入館】',
+                paragraphs: [
+                  `街角處，一名惡霸牙人正拉扯著一位眼眸深邃、身姿曼妙的少女。少女懷抱琵琶，雖衣衫微亂卻倔強不屈。`,
+                  `你上前拍出二兩紋銀替她解了圍。少女名叫<span class="text-amber-300 font-bold">蘇小小</span>，得知你經營會館後，當即抱拳笑道：「東家救命之恩，小小無以為報，願入會館獻舞，定叫長安城的公子哥們看直了眼！」`
+                ],
+                choices: getDefaultChoices()
+              });
+              renderAll();
+            }
+          },
+          {
+            text: '🔙 返回會館',
+            desc: '回到會館繼續日常經營',
+            action: () => {
+              pushStoryBlock({
+                speaker: '【返回會館】',
+                location: `長安城 · ${gameState.hall.name}`,
+                paragraphs: [`你穿過熙攘街巷，回到了自己的會館。`],
+                choices: getDefaultChoices()
+              });
+              renderAll();
+            }
+          }
+        ]
+      });
+      renderAll();
+    }
+
+    function actionVisitYamen() {
+      advanceTime(2, 0);
+      gameState.flags.visitYamenCount += 1;
+      gameState.reputation.official += 8;
+      gameState.reputation.score += 5;
+      gameState.player.stats.diplomacy += 2;
+      gainExp(20);
+
+      const hasTeaGift = gameState.warehouse.items.find(i => i.id === 'item_tea_gift' && i.qty > 0);
+      let extraMsg = '';
+      if (hasTeaGift) {
+        hasTeaGift.qty -= 1;
+        gameState.reputation.official += 12;
+        gameState.reputation.score += 6;
+        extraMsg = `你順手奉上一餅珍藏的《蜀地蒙頂茶餅》，坊正王大人頓時眉開眼笑，拍著你的肩膀連聲稱讚你「懂規矩、有前途」，官府關係額外暴漲 +12！`;
+      } else {
+        extraMsg = `你言談舉止不卑不亢，引經據典又不失市井幽默，令巡街不良人頭領李校尉對你刮目相看，表示日後定會多照看貴館治安。`;
+      }
+
+      pushStoryBlock({
+        speaker: '【永業坊衙署 · 官場交際】',
+        location: '長安城 · 永業坊衙署',
+        paragraphs: [
+          `你整了整衣冠，來到永業坊衙署拜會坊正與巡街不良人。`,
+          extraMsg,
+          `<span class="text-emerald-400">【外交成果】官府關係大幅提升，當地聲望提升，館主交際 +2！</span>`
+        ],
+        choices: getDefaultChoices()
+      });
+
+      checkQuestProgress();
+      saveGame(false);
+      renderAll();
+    }
+
+    function actionResearchDish() {
+      advanceTime(2, 0);
+      const dish = gameState.menu[Math.floor(Math.random() * 3)];
+      dish.popularity = Math.min(100, dish.popularity + 8);
+      trackFlag('researchCount');
+      dish.priceWen += 30;
+      gameState.player.stats.management += 1;
+      gainExp(15);
+
+      pushStoryBlock({
+        speaker: '【煙火後廚 · 廚藝改良】',
+        location: `長安城 · ${gameState.hall.name} · 後廚`,
+        paragraphs: [
+          `你挽起袖子親自走進後廚，將現代餐飲的火候控制與調味秘訣傳授給廚下夥計，對招牌【${dish.name}】進行了改良！`,
+          `出爐瞬間香氣四溢，連在門外打掃的周老實都忍不住吞了口口水。此菜受歡迎度提升至 <span class="text-amber-300">${dish.popularity}%</span>，定價也隨之水漲船高！`
+        ],
+        choices: getDefaultChoices()
+      });
+
+      saveGame(false);
+      renderAll();
+    }
+
+    function actionRestNextDay() {
+      // 計算並發放每日員工工錢
+      const totalWage = gameState.staff.reduce((sum, s) => sum + s.dailyWageWen, 0);
+      gameState.time.day += 1;
+      if (gameState.time.day > 30) {
+        gameState.time.day = 1;
+        gameState.time.month += 1;
+      }
+      gameState.time.hour = 8;
+      gameState.time.minute = 0;
+      gameState.time.dayCount += 1;
+      gameState.hall.cleanliness = Math.min(100, gameState.hall.cleanliness + 15);
+      trackFlag('restCount');
+
+      let wageText = '';
+      if (totalWage > 0) {
+        if (gameState.moneyWen >= totalWage) {
+          spendMoney(totalWage, `第 ${gameState.time.dayCount - 1} 日員工薪俸結算`, true);
+          wageText = `昨夜結算了會館員工當日薪俸共 <span class="text-amber-300">${formatShortMoney(totalWage)}</span>，夥計們幹勁十足。`;
+        } else {
+          gameState.staff.forEach(s => s.loyalty = Math.max(10, s.loyalty - 10));
+          wageText = `<span class="text-red-400">庫銀不足以支付全部員工工錢，夥計們忠誠度略有下降，請盡快開張賺錢！</span>`;
+        }
+      }
+
+      pushStoryBlock({
+        speaker: `【晨鐘暮鼓 · 在唐第 ${gameState.time.dayCount} 日】`,
+        location: `長安城 · ${gameState.hall.name}`,
+        paragraphs: [
+          `夜色褪去，長安城一百零八坊的晨鼓準時敲響。新的一天開始了！`,
+          wageText,
+          `你推開會館大門，呼吸著盛唐清晨微涼的空氣，思考著今日的經營大計。`
+        ],
+        choices: getDefaultChoices()
+      });
+
+      saveGame(false);
+      renderAll();
+    }
+
+    // ==================== 時間推進與資源增減輔助 ====================
+    function advanceTime(hours, minutes) {
+      gameState.time.minute += minutes;
+      if (gameState.time.minute >= 60) {
+        gameState.time.hour += Math.floor(gameState.time.minute / 60);
+        gameState.time.minute %= 60;
+      }
+      gameState.time.hour += hours;
+      if (gameState.time.hour >= 24) {
+        const extraDays = Math.floor(gameState.time.hour / 24);
+        gameState.time.hour %= 24;
+        gameState.time.day += extraDays;
+        gameState.time.dayCount += extraDays;
+        if (gameState.time.day > 30) {
+          gameState.time.day = 1;
+          gameState.time.month += 1;
+        }
+      }
+    }
+
+    function getTimePeriodLabel(hour) {
+      if (hour >= 5 && hour < 11) return '辰時 · 晨';
+      if (hour >= 11 && hour < 16) return '午時 · 晝';
+      if (hour >= 16 && hour < 20) return '酉時 · 暮';
+      return '亥時 · 夜';
+    }
+
+    function earnMoney(wen, reason) {
+      gameState.moneyWen += wen;
+      const timeStr = `貞觀二年 ${gameState.time.month}月${gameState.time.day}日 ${String(gameState.time.hour).padStart(2, '0')}:${String(gameState.time.minute).padStart(2, '0')}`;
+      gameState.ledger.unshift({
+        time: timeStr,
+        type: '收入',
+        item: reason,
+        amountWen: wen,
+        balanceWen: gameState.moneyWen
+      });
+      playCoinSound();
+    }
+
+    function spendMoney(wen, reason, silent = false) {
+      if (gameState.moneyWen < wen) {
+        showToast(`銀兩不足！需要 ${formatShortMoney(wen)}，目前僅有 ${formatShortMoney(gameState.moneyWen)}。`, 'red');
+        return false;
+      }
+      gameState.moneyWen -= wen;
+      const timeStr = `貞觀二年 ${gameState.time.month}月${gameState.time.day}日 ${String(gameState.time.hour).padStart(2, '0')}:${String(gameState.time.minute).padStart(2, '0')}`;
+      gameState.ledger.unshift({
+        time: timeStr,
+        type: '支出',
+        item: reason,
+        amountWen: wen,
+        balanceWen: gameState.moneyWen
+      });
+      if (!silent) playCoinSound();
+      return true;
+    }
+
+    function addIngredient(id, qty) {
+      const ing = gameState.warehouse.ingredients.find(i => i.id === id);
+      if (ing) ing.qty += qty;
+    }
+
+    function addItem(id, name, qty, desc, usable) {
+      const existing = gameState.warehouse.items.find(i => i.id === id);
+      if (existing) existing.qty += qty;
+      else gameState.warehouse.items.push({ id, name, qty, desc, usable });
+    }
+
+    function gainExp(amount) {
+      gameState.player.exp += amount;
+      while (gameState.player.exp >= gameState.player.nextExp) {
+        gameState.player.exp -= gameState.player.nextExp;
+        gameState.player.level += 1;
+        gameState.player.nextExp = Math.round(gameState.player.nextExp * 1.4);
+        gameState.player.stats.charm += 2;
+        gameState.player.stats.diplomacy += 2;
+        gameState.player.stats.management += 2;
+        gameState.player.stats.culture += 2;
+        showToast(`恭喜館主境界提升至 Lv.${gameState.player.level}！全屬性 +2！`, 'gold');
+      }
+    }
+
+    // ==================== 任務系統（主線十章 + 多樣支線）====================
+    // 目標格式：{ text, key, target }，進度由 getQuestMetric(key) 即時計算，達標即自動完成並發放獎勵與經驗值
+    const O = (text, key, target = 1) => ({ text, key, target });
+
+    const MAIN_QUESTS = [
+      {
+        id: 'mq_1', no: 1, chapter: '第一章', title: '破壁殘垣：站穩腳跟',
+        story: '既來之，則安之。這座漏風的破爛會館便是你在大唐的第一份基業。先為會館親題新匾，修繕前廳大堂，並開張迎客賺取第一桶金！',
+        objectives: [O('為會館題寫新匾額', 'renamed'), O('將「前廳大堂」修繕至 Lv.2', 'lobby', 2), O('累積聲望達到 25 點', 'rep', 25)],
+        reward: { wen: 30000, rep: 15, exp: 80 },
+        outro: '匾額高懸，前廳煥然一新，周老實抹著眼淚嘀咕：「老朽守了這會館十年，頭一回見它有了人氣。」不出幾日，西市茶寮裡悄悄傳開了消息——新館主要重振這座破會館。幾位文人託人遞來口信，想借貴館辦一場小詩會……'
+      },
+      {
+        id: 'mq_2', no: 2, chapter: '第二章', title: '初露鋒芒：雅集之約',
+        story: '西市文人聽聞此處茶香琴韻不俗，欲借貴館舉辦一場小型詩會。修繕「竹影雅間」，並讓姑娘柳如煙勤練才藝，一舉打響名號！',
+        objectives: [O('修繕開放「竹影雅間」(Lv.1)', 'private', 1), O('柳如煙才藝達到 45 點', 'girl1_talent', 45), O('會館等級晉升為「街角小館」', 'hall_lv', 2)],
+        reward: { wen: 60000, rep: 30, official: 15, exp: 150, items: [{ kind: 'item', id: 'item_tea_gift', name: '蜀地蒙頂茶餅', qty: 2, desc: '拜訪文人或官員時的絕佳伴手禮，可大幅提升好感。', usable: false }] },
+        outro: '詩會當夜，竹影雅間燈火通明，柳如煙一曲《陽關三疊》滿座無聲，會館之名一夜傳遍西市。然而名聲越響，越有人惦記——次日清晨，一名身穿絳紫綢衫、腰懸算盤的中年男子帶著兩名打手踏進大堂，揚著一張泛黃欠條冷笑：「聚寶行錢三爺，來收帳了。」'
+      },
+      {
+        id: 'mq_3', no: 3, chapter: '第三章', title: '債主臨門：保住地契',
+        story: '原主生前曾向聚寶行借貸修繕，利滾利已成天文數字，錢三爺揚言限期不還便憑欠條奪走地契。周老實面色慘白。你卻發現欠條上的利錢遠超大唐律令所許——只要備足現銀、再請坊正出面作證，便能保住會館！',
+        objectives: [O('開門營業累計 5 次', 'business', 5), O('庫銀累積達到 8兩00錢', 'money', 80000), O('拜訪「永業坊衙署」累計 2 次', 'yamen', 2)],
+        reward: { wen: 80000, rep: 35, official: 10, exp: 220, items: [{ kind: 'item', id: 'item_wood', name: '修繕杉木料', qty: 3, desc: '用於修繕與升級會館房間的優質木材。', usable: false }] },
+        outro: '你將銀兩拍在櫃上，坊正王大人親至核驗欠條，錢三爺臉色數變，終究悻悻退走。臨出門時他回頭低聲撂下一句：「會館的招牌是亮了，可有人……比我更不想讓你站穩。」話音未落，街角忽然傳來一陣急促的琵琶聲與牙人的叱罵。'
+      },
+      {
+        id: 'mq_4', no: 4, chapter: '第四章', title: '胡旋驚鴻：佳人入館',
+        story: '西市街角，惡霸牙人正拉扯著一位懷抱琵琶的混血舞姬——蘇小小。贖下她、讓她入館獻舞，既是善舉，也是為會館添上一張新王牌。與此同時，後廚也該擴建，才撐得起日益增多的賓客。',
+        objectives: [O('招募舞姬【蘇小小】入館', 'girl_count', 2), O('將「煙火後廚」修繕至 Lv.2', 'kitchen', 2), O('姑娘排練累計 4 次', 'train', 4)],
+        reward: { wen: 70000, rep: 30, folk: 10, exp: 260, items: [{ kind: 'ing', id: 'ing_flour', qty: 6 }, { kind: 'ing', id: 'ing_mutton', qty: 4 }] },
+        outro: '蘇小小一曲胡旋舞，石榴紅裙旋成一團烈焰，滿堂喝彩。柳如煙的清雅與蘇小小的靈動相映成趣，會館從此「雙姝」之名遠播。席間一位太學生拍案笑道：「三月三曲江池畔有場盛會，非名館不得受邀——館主可敢赴約？」'
+      },
+      {
+        id: 'mq_5', no: 5, chapter: '第五章', title: '曲江雅宴：名士盈門',
+        story: '曲江池畔春光明媚，太學生與名士雲集。今年的「曲江雅宴」首次向西市會館發出請帖。想在這種場合站穩腳跟，館主須有才學、姑娘須有絕藝、會館須有格局。',
+        objectives: [O('參與曲江池文人詩會累計 3 次', 'qujiang', 3), O('會館等級晉升為「坊間雅集」', 'hall_lv', 3), O('柳如煙才藝達到 70 點', 'girl1_talent', 70)],
+        reward: { wen: 100000, rep: 40, scholar: 15, exp: 320, stats: { culture: 2 }, items: [{ kind: 'item', id: 'item_incense', name: '安神龍腦香', qty: 2, desc: '點燃後令會館滿室生香，使用可立即提升會館整潔度+25與聲望+5。', usable: true, effect: 'incense' }] },
+        outro: '你與柳如煙合奏的新曲技驚四座，名士紛紛題詩贈館。然而宴罷歸來，會館門前卻被潑了一地髒水，匾額上還被人用墨塗了個大叉——東市「醉仙樓」掌櫃孟連城的人，來者不善。'
+      },
+      {
+        id: 'mq_6', no: 6, chapter: '第六章', title: '同行相忌：醉仙樓風波',
+        story: '孟連城視你為眼中釘，不僅散布「會館不乾淨」的謠言，更買通地痞日日來鬧。要破局，須有人手鎮場、館內整潔無可挑剔、街坊口碑立得住腳。',
+        objectives: [O('會館員工達到 3 人（聘用護院與廚師）', 'staff', 3), O('會館整潔度達到 80', 'cleanliness', 80), O('百姓口碑達到 60', 'folk', 60)],
+        reward: { wen: 100000, rep: 45, folk: 15, exp: 380, items: [{ kind: 'equip', eq: { id: 'eq_top_2', name: '寶藍織錦圓領袍', slot: 'top', desc: '街坊聯名相贈的織錦長袍，穿上後頗有掌櫃風範。', bonus: { management: 3, diplomacy: 3 }, icon: '👕' } }] },
+        outro: '孟連城派來的地痞被趙護院當街拿下，街坊們紛紛作證會館童叟無欺。坊正王大人拍案怒斥：「西市容不得這等行徑！」此事驚動了縣衙，一位身穿青袍的縣丞派人遞來拜帖，言道想親眼看看這家「風波不倒」的會館。'
+      },
+      {
+        id: 'mq_7', no: 7, chapter: '第七章', title: '官府賞識：仁商之名',
+        story: '縣丞對你略有耳聞，卻想看看你是否真有擔當。想在長安立足，光靠銀子不夠——義舉與官緣，缺一不可。',
+        objectives: [O('贊助籌備長安盛事累計 2 次', 'sponsor', 2), O('官府關係達到 50', 'official', 50), O('累積聲望達到 100 點', 'rep', 100)],
+        reward: { wen: 150000, rep: 50, official: 20, exp: 450, stats: { diplomacy: 2 }, items: [{ kind: 'item', id: 'item_tea_gift', name: '蜀地蒙頂茶餅', qty: 3, desc: '拜訪文人或官員時的絕佳伴手禮，可大幅提升好感。', usable: false }] },
+        outro: '義學修繕落成之日，縣丞親書「仁商」二字相贈，滿坊稱頌。席間縣丞壓低聲音透露：宮中尚食局正在民間尋訪失傳的古法菜式，若你的後廚能拿出像樣的招牌菜，或許……能入貴人之口。'
+      },
+      {
+        id: 'mq_8', no: 8, chapter: '第八章', title: '尚食遺珍：御廚秘方',
+        story: '尚食局女官將於月底巡訪西市，欲尋覓能復原《食珍錄》殘卷菜式的後廚。你的殘卷、後廚與手藝，都該派上用場了——此番若成，會館名聲將直達宮闈。',
+        objectives: [O('研發改良菜餚累計 4 次', 'research', 4), O('將「煙火後廚」修繕至 Lv.3', 'kitchen', 3), O('館主管理屬性達到 24', 'stat_mgmt', 24)],
+        reward: { wen: 150000, rep: 50, exp: 520, stats: { management: 3 }, items: [{ kind: 'ing', id: 'ing_wine', qty: 6 }, { kind: 'ing', id: 'ing_mutton', qty: 6 }] },
+        outro: '女官嘗過胡麻炙羊肉與新豐琥珀美酒，良久，頷首道：「有古意，亦有新意。」臨別時她留下一枚尚食局腰牌，意味深長地說：「天子近來頗好民間風味，館主，好自為之。」會館，是時候脫胎換骨了。'
+      },
+      {
+        id: 'mq_9', no: 9, chapter: '第九章', title: '華堂初成：長安名樓',
+        story: '名動長安，須配得上名氣的門面。擴建雅間與後院，讓每一間房都成為長安一景；柳如煙的琴藝也該臻於化境，作為會館的鎮館之寶。',
+        objectives: [O('各房間等級總和達到 10（晉升「長安名樓」）', 'room_total', 10), O('將「聽雨後院」修繕至 Lv.3', 'courtyard', 3), O('柳如煙才藝達到 100 點', 'girl1_talent', 100)],
+        reward: { wen: 200000, rep: 60, folk: 15, scholar: 15, official: 15, exp: 600, items: [{ kind: 'equip', eq: { id: 'eq_shawl_2', name: '流光雲錦披帛', slot: 'shawl', desc: '織入金線的雲錦披帛，行走間流光溢彩，堪稱長安一絕。', bonus: { charm: 6, culture: 4 }, icon: '🧣' } }] },
+        outro: '揭幕之日，長安名士、官員、胡商紛至沓來，車馬堵塞了半條永業坊。腦海中的系統光幕忽然金光閃爍：「檢測到宿主已具備觸發終章契機的條件……」同一時刻，宮中內侍快馬而至，朗聲宣道：「天子聞貴館之名，不日將賜下御筆匾額，館主須備妥盛世之禮！」'
+      },
+      {
+        id: 'mq_10', no: 10, chapter: '第十章', title: '盛世華章：御賜金匾',
+        story: '御賜匾額之日將至。會館須備妥庫銀、名望與口碑，館主自身也須有足以擔起這份榮耀的歷練。這是你在大唐的第一個終點，也是真正的起點。',
+        objectives: [O('館主等級達到 Lv.5', 'player_lv', 5), O('庫銀累積達到 50兩00錢', 'money', 500000), O('累積聲望達到 180 點', 'rep', 180), O('開門營業累計 20 次', 'business', 20)],
+        reward: { wen: 300000, rep: 100, exp: 800, stats: { charm: 3, diplomacy: 3, management: 3, culture: 3 }, title: '長安名樓東家', items: [{ kind: 'equip', eq: { id: 'eq_head_2', name: '御賜鎏金華冠', slot: 'head', desc: '天子御賜的鎏金華冠，戴上它，便是長安城最耀眼的館主。', bonus: { charm: 5, culture: 5, diplomacy: 5, management: 5 }, icon: '👑' } }] },
+        outro: '御筆金匾高懸門楣，四個大字在日光下熠熠生輝。周老實跪地痛哭，柳如煙與蘇小小相視而笑，滿街百姓山呼稱頌。系統光幕緩緩浮現最後一行字：「天命主線任務全部完成。盛世華章，由君自書。」——從今往後，這座會館的故事，由你自由經營。'
+      }
+    ];
+
+    const SIDE_QUESTS = [
+      { id: 'sq_1', cat: '經營', unlock: 1, title: '煙火長安：初次開張', story: '鍋碗瓢盆響起來，才叫過日子。準備好食材，正式開門迎客一次吧！',
+        objectives: [O('開門營業接待賓客 1 次', 'business', 1)], reward: { wen: 15000, rep: 5, exp: 40, items: [{ kind: 'ing', id: 'ing_flour', qty: 5 }] } },
+      { id: 'sq_2', cat: '官場', unlock: 1, title: '坊正巡街：打點關係', story: '永業坊的坊正與巡街不良人時常在西市走動，若能結下善緣，日後經營必能少許多麻煩。',
+        objectives: [O('前往「永業坊衙署」拜訪交際 1 次', 'yamen', 1)], reward: { wen: 20000, rep: 8, official: 10, exp: 50 } },
+      { id: 'sq_3', cat: '雜務', unlock: 1, title: '灑掃庭除：窗明几淨', story: '周老實嘟囔著：「客人嫌髒，生意哪能好？」帶著夥計把會館裡外灑掃幾遍吧。',
+        objectives: [O('灑掃會館累計 3 次', 'clean', 3)], reward: { wen: 8000, exp: 35, items: [{ kind: 'item', id: 'item_incense', name: '安神龍腦香', qty: 1, desc: '點燃後令會館滿室生香，使用可立即提升會館整潔度+25與聲望+5。', usable: true, effect: 'incense' }] } },
+      { id: 'sq_4', cat: '採買', unlock: 1, title: '西市採買：貨殖有道', story: '開門做生意，米缸不能空。去西市十字街多跑幾趟，與商販們混個臉熟。',
+        objectives: [O('在西市採買食材或木料累計 2 次', 'market', 2)], reward: { wen: 5000, exp: 45, items: [{ kind: 'ing', id: 'ing_tea', qty: 3 }, { kind: 'ing', id: 'ing_mutton', qty: 2 }] } },
+      { id: 'sq_5', cat: '雅事', unlock: 2, title: '詩酒趁年華', story: '曲江池畔的文人詩會是結交名士的好去處，備些茶資，去見見世面吧。',
+        objectives: [O('參與曲江池文人詩會 1 次', 'qujiang', 1)], reward: { wen: 10000, scholar: 8, exp: 60, stats: { culture: 1 } } },
+      { id: 'sq_6', cat: '養成', unlock: 2, title: '琴心初試', story: '柳如煙的琴藝還有精進的空間，多陪她排練幾回，莫負這一身天賦。',
+        objectives: [O('姑娘排練累計 3 次', 'train', 3)], reward: { wen: 10000, rep: 6, exp: 70, items: [{ kind: 'item', id: 'item_incense', name: '安神龍腦香', qty: 1, desc: '點燃後令會館滿室生香，使用可立即提升會館整潔度+25與聲望+5。', usable: true, effect: 'incense' }] } },
+      { id: 'sq_7', cat: '後廚', unlock: 2, title: '新菜上桌：推陳出新', story: '同樣的菜吃久了客人會膩，將現代的火候與調味融入唐風佳餚，試試改良招牌菜。',
+        objectives: [O('研發改良菜餚累計 2 次', 'research', 2)], reward: { wen: 20000, exp: 80, stats: { management: 1 } } },
+      { id: 'sq_8', cat: '人事', unlock: 3, title: '添丁進口：人手漸豐', story: '生意漸好，周老實一個人忙不過來了，是時候再招一名得力夥計。',
+        objectives: [O('會館員工達到 2 人', 'staff', 2)], reward: { wen: 10000, rep: 8, exp: 80 } },
+      { id: 'sq_9', cat: '財富', unlock: 3, title: '小有積蓄', story: '手有餘糧，心中不慌。把庫銀攢到一個像樣的數目，才算真正站穩腳跟。',
+        objectives: [O('庫銀累積達到 10兩00錢', 'money', 100000)], reward: { rep: 10, exp: 90, items: [{ kind: 'item', id: 'item_wood', name: '修繕杉木料', qty: 2, desc: '用於修繕與升級會館房間的優質木材。', usable: false }] } },
+      { id: 'sq_10', cat: '慈善', unlock: 3, title: '長安義舉：樂善好施', story: '街坊鄰里對你頗有好感，若能出資辦些利民之事，名聲自然水漲船高。',
+        objectives: [O('贊助籌備長安盛事 1 次', 'sponsor', 1)], reward: { wen: 10000, rep: 10, folk: 10, exp: 100 } },
+      { id: 'sq_11', cat: '建設', unlock: 3, title: '煥然一新：翻修會館', story: '破敗的屋舍配不上漸漸響亮的名號，各處房間都該好好翻修了。',
+        objectives: [O('各房間等級總和達到 7', 'room_total', 7)], reward: { wen: 20000, exp: 110, items: [{ kind: 'item', id: 'item_wood', name: '修繕杉木料', qty: 3, desc: '用於修繕與升級會館房間的優質木材。', usable: false }] } },
+      { id: 'sq_12', cat: '起居', unlock: 4, title: '安穩度日', story: '再忙也要作息有度。夜深閉館、盤點帳目，是一個好館主的本分。',
+        objectives: [O('閉館歇息累計 5 次', 'rest', 5)], reward: { wen: 8000, exp: 60, items: [{ kind: 'ing', id: 'ing_flour', qty: 4 }] } },
+      { id: 'sq_13', cat: '口碑', unlock: 4, title: '口碑載道', story: '金杯銀杯不如老百姓的口碑，讓街坊們都誇一聲「這家會館靠譜」。',
+        objectives: [O('百姓口碑達到 50', 'folk', 50)], reward: { wen: 20000, rep: 10, exp: 120 } },
+      { id: 'sq_14', cat: '官場', unlock: 5, title: '官商一家：廣結善緣', story: '多一個官場朋友，就少一道麻煩。多走動，多打點，必有回報。',
+        objectives: [O('官府關係達到 40', 'official', 40)], reward: { wen: 25000, exp: 130, items: [{ kind: 'item', id: 'item_tea_gift', name: '蜀地蒙頂茶餅', qty: 1, desc: '拜訪文人或官員時的絕佳伴手禮，可大幅提升好感。', usable: false }] } },
+      { id: 'sq_15', cat: '養成', unlock: 5, title: '才藝雙絕', story: '柳如煙的琴藝已小有名氣，若能再進一步，必成長安城的一段傳奇。',
+        objectives: [O('柳如煙才藝達到 80 點', 'girl1_talent', 80)], reward: { wen: 20000, exp: 140, items: [{ kind: 'equip', eq: { id: 'eq_shoes_2', name: '雲頭錦履', slot: 'shoes', desc: '繡著雲頭紋樣的錦履，行走間悄無聲息，頗有風致。', bonus: { diplomacy: 2, charm: 2 }, icon: '👞' } }] } },
+      { id: 'sq_16', cat: '修養', unlock: 6, title: '學富五車', story: '書到用時方恨少。多赴詩會、勤於練習，把自己的才學提上去。',
+        objectives: [O('館主才學屬性達到 22', 'stat_culture', 22)], reward: { wen: 20000, rep: 12, exp: 150 } },
+      { id: 'sq_17', cat: '經營', unlock: 6, title: '門庭若市', story: '日日開張，客似雲來，這才是會館該有的光景。',
+        objectives: [O('開門營業累計 12 次', 'business', 12)], reward: { wen: 40000, rep: 15, exp: 160 } },
+      { id: 'sq_18', cat: '後廚', unlock: 6, title: '名酒開壇', story: '後廚一再升級，菜單越發豐富，新豐琥珀美酒也終於可以開壇，讓滿堂酒香飄出三條街。',
+        objectives: [O('解鎖 8 道菜餚', 'dish_unlocked', 8)], reward: { wen: 15000, exp: 100, items: [{ kind: 'ing', id: 'ing_wine', qty: 4 }] } },
+      { id: 'sq_19', cat: '建設', unlock: 7, title: '雅間生輝', story: '貴客雲集，竹影雅間須更上一層樓，方能接待達官顯貴。',
+        objectives: [O('「竹影雅間」修繕至 Lv.3', 'private', 3)], reward: { wen: 30000, exp: 180, items: [{ kind: 'item', id: 'item_wood', name: '修繕杉木料', qty: 2, desc: '用於修繕與升級會館房間的優質木材。', usable: false }] } },
+      { id: 'sq_20', cat: '館主', unlock: 5, title: '館主歷練', story: '大唐路遠，歷練不止。多經營、多交際，讓自己配得上這份基業。',
+        objectives: [O('館主等級達到 Lv.4', 'player_lv', 4)], reward: { wen: 30000, exp: 150, stats: { charm: 2 } } },
+      { id: 'sq_21', cat: '財富', unlock: 8, title: '富甲一方', story: '千金散盡還復來。庫銀充盈，方能應對一切風雨。',
+        objectives: [O('庫銀累積達到 30兩00錢', 'money', 300000)], reward: { wen: 50000, rep: 20, exp: 250 } }
+    ];
+
+    function ensureQuestLog() {
+      const g = gameState;
+      if (!g) return;
+      g.flags = g.flags || {};
+      ['openBusinessCount', 'visitYamenCount', 'trainCount', 'researchCount', 'restCount', 'cleanCount', 'qujiangCount', 'sponsorCount', 'marketBuyCount'].forEach(k => {
+        if (typeof g.flags[k] !== 'number') g.flags[k] = 0;
+      });
+      if (!g.questLog) {
+        g.questLog = { v: 2, stage: 1, completed: {}, unseen: 0 };
+        // 舊存檔遷移：沿用已領取的舊任務
+        if (Array.isArray(g.quests)) {
+          g.quests.forEach(q => { if (q.claimed) g.questLog.completed[q.id] = true; });
+        }
+        delete g.quests;
+      }
+      let st = 1;
+      while (st <= MAIN_QUESTS.length && g.questLog.completed[MAIN_QUESTS[st - 1].id]) st++;
+      g.questLog.stage = st;
+    }
+
+    function trackFlag(key, n = 1) {
+      gameState.flags[key] = (gameState.flags[key] || 0) + n;
+    }
+
+    function getQuestMetric(key) {
+      const g = gameState;
+      const f = g.flags || {};
+      const room = id => (g.hall.rooms.find(r => r.id === id) || {}).level || 0;
+      switch (key) {
+        case 'renamed': return g.hall.renamed ? 1 : 0;
+        case 'lobby': return room('lobby');
+        case 'kitchen': return room('kitchen');
+        case 'private': return room('private');
+        case 'courtyard': return room('courtyard');
+        case 'room_total': return g.hall.rooms.reduce((s, r) => s + r.level, 0);
+        case 'hall_lv': return g.hall.level;
+        case 'cleanliness': return g.hall.cleanliness;
+        case 'rep': return g.reputation.score;
+        case 'folk': return g.reputation.folk;
+        case 'scholar': return g.reputation.scholar;
+        case 'official': return g.reputation.official;
+        case 'girl1_talent': return g.girls[0] ? g.girls[0].talentScore : 0;
+        case 'girl_count': return g.girls.length;
+        case 'staff': return g.staff.length;
+        case 'business': return f.openBusinessCount || 0;
+        case 'yamen': return f.visitYamenCount || 0;
+        case 'qujiang': return f.qujiangCount || 0;
+        case 'train': return f.trainCount || 0;
+        case 'research': return f.researchCount || 0;
+        case 'rest': return f.restCount || 0;
+        case 'clean': return f.cleanCount || 0;
+        case 'sponsor': return f.sponsorCount || 0;
+        case 'market': return f.marketBuyCount || 0;
+        case 'money': return g.moneyWen;
+        case 'player_lv': return g.player.level;
+        case 'stat_mgmt': return g.player.stats.management;
+        case 'stat_culture': return g.player.stats.culture;
+        case 'dish_unlocked': return g.menu.filter(d => d.unlocked).length;
+        default: return 0;
+      }
+    }
+
+    function isObjDone(o) { return getQuestMetric(o.key) >= o.target; }
+
+    function getActiveMainQuest() {
+      ensureQuestLog();
+      return MAIN_QUESTS[gameState.questLog.stage - 1] || null;
+    }
+
+    function describeReward(r) {
+      const parts = [];
+      if (r.wen) parts.push(`銀兩 ${formatShortMoney(r.wen)}`);
+      if (r.exp) parts.push(`經驗 +${r.exp}`);
+      if (r.rep) parts.push(`聲望 +${r.rep}`);
+      if (r.folk) parts.push(`百姓口碑 +${r.folk}`);
+      if (r.scholar) parts.push(`文人評價 +${r.scholar}`);
+      if (r.official) parts.push(`官府關係 +${r.official}`);
+      if (r.stats) {
+        const names = { charm: '魅力', diplomacy: '交際', management: '管理', culture: '才學' };
+        Object.keys(r.stats).forEach(k => parts.push(`${names[k]} +${r.stats[k]}`));
+      }
+      (r.items || []).forEach(it => {
+        if (it.kind === 'ing') {
+          const ing = gameState.warehouse.ingredients.find(i => i.id === it.id);
+          parts.push(`${ing ? ing.name : it.id} ×${it.qty}`);
+        } else if (it.kind === 'item') parts.push(`${it.name} ×${it.qty}`);
+        else if (it.kind === 'equip') parts.push(`裝備【${it.eq.name}】`);
+      });
+      if (r.title) parts.push(`身份晉升「${r.title}」`);
+      return parts.join('、');
+    }
+
+    function applyQuestReward(q) {
+      const r = q.reward;
+      if (r.wen) earnMoney(r.wen, `完成任務《${q.title}》獎勵`);
+      if (r.rep) gameState.reputation.score += r.rep;
+      if (r.folk) gameState.reputation.folk += r.folk;
+      if (r.scholar) gameState.reputation.scholar += r.scholar;
+      if (r.official) gameState.reputation.official += r.official;
+      if (r.stats) Object.keys(r.stats).forEach(k => { gameState.player.stats[k] += r.stats[k]; });
+      (r.items || []).forEach(it => {
+        if (it.kind === 'ing') {
+          addIngredient(it.id, it.qty);
+        } else if (it.kind === 'item') {
+          const ex = gameState.warehouse.items.find(i => i.id === it.id);
+          if (ex) ex.qty += it.qty;
+          else gameState.warehouse.items.push({ id: it.id, name: it.name, qty: it.qty, desc: it.desc, usable: !!it.usable, effect: it.effect });
+        } else if (it.kind === 'equip') {
+          const owned = gameState.warehouse.equipments.some(e => e.id === it.eq.id) ||
+            Object.values(gameState.player.equipment).some(e => e && e.id === it.eq.id);
+          if (!owned) gameState.warehouse.equipments.push(Object.assign({}, it.eq));
+        }
+      });
+      if (r.title) gameState.player.title = r.title;
+      if (r.exp) gainExp(r.exp);
+    }
+
+    function completeQuest(q, isMain) {
+      const log = gameState.questLog;
+      log.completed[q.id] = true;
+      if (isMain) log.stage = q.no + 1;
+      applyQuestReward(q);
+      log.unseen = (log.unseen || 0) + 1;
+      playSystemBindSound();
+
+      const rewardHtml = `<span class="text-emerald-400">【任務獎勵已發放】${describeReward(q.reward)}</span>`;
+      if (isMain) {
+        const next = MAIN_QUESTS[q.no];
+        const paragraphs = [q.outro, rewardHtml];
+        if (next) paragraphs.push(`<span class="text-amber-300 font-semibold">【新章開啟 · ${next.chapter}《${next.title}》】</span>${next.story}`);
+        else paragraphs.push(`<span class="text-amber-300 font-semibold">【主線全部完結】恭喜館主完成十章主線！今後可繼續經營會館、完成各項支線委託。</span>`);
+        pushStoryBlock({ speaker: `【${q.chapter}完結 · ${q.title}】`, paragraphs, keepChoices: true });
+        showToast(`主線《${q.title}》完成！獎勵已發放${next ? `，${next.chapter}開啟` : ''}`, 'gold');
+      } else {
+        pushStoryBlock({
+          speaker: `【支線達成 · ${q.title}】`,
+          paragraphs: [`你完成了支線委託《${q.title}》。`, rewardHtml],
+          keepChoices: true
+        });
+        showToast(`支線《${q.title}》完成！獎勵與經驗已發放`, 'gold');
+      }
+    }
+
+    // ==================== 任務進度檢查（完成即自動發獎）====================
+    let questChecking = false;
+    function checkQuestProgress() {
+      if (!gameState || questChecking) return;
+      ensureQuestLog();
+      questChecking = true;
+      let changed = false;
+      try {
+        let found = true, guard = 0;
+        while (found && guard++ < 40) {
+          found = false;
+          const main = getActiveMainQuest();
+          if (main && main.objectives.every(isObjDone)) {
+            completeQuest(main, true);
+            found = changed = true;
+            continue;
+          }
+          for (const sq of SIDE_QUESTS) {
+            if (gameState.questLog.completed[sq.id]) continue;
+            if (sq.unlock > gameState.questLog.stage) continue;
+            if (sq.objectives.every(isObjDone)) {
+              completeQuest(sq, false);
+              found = changed = true;
+            }
+          }
+        }
+        if (changed) saveGame(false);
+      } finally {
+        questChecking = false;
+      }
+      updateQuestDot();
+    }
+
+    function updateQuestDot() {
+      const dot = document.getElementById('quest-dot');
+      if (!dot || !gameState || !gameState.questLog) return;
+      if ((gameState.questLog.unseen || 0) > 0 && activeTab !== 'quests') dot.classList.remove('hidden');
+      else dot.classList.add('hidden');
+    }
+
+    // ==================== 右側 10 大系統面板渲染 ====================
+    function updateTabUI() {
+      document.querySelectorAll('.sys-tab').forEach(btn => {
+        if (btn.getAttribute('data-tab') === activeTab) {
+          btn.classList.add('tab-active');
+        } else {
+          btn.classList.remove('tab-active');
+        }
+      });
+    }
+
+    function jumpToTab(tabName) {
+      playClickSound();
+      activeTab = tabName;
+      document.getElementById('function-modal').classList.add('hidden');
+      updateTabUI();
+      renderTabContent();
+    }
+
+    function renderTabContent() {
+      const container = document.getElementById('tab-content');
+      if (!gameState) return;
+
+      switch (activeTab) {
+        case 'status':
+          renderStatusTab(container);
+          break;
+        case 'hall':
+          renderHallTab(container);
+          break;
+        case 'girls':
+          renderGirlsTab(container);
+          break;
+        case 'menu':
+          renderMenuTab(container);
+          break;
+        case 'warehouse':
+          renderWarehouseTab(container);
+          break;
+        case 'ledger':
+          renderLedgerTab(container);
+          break;
+        case 'staff':
+          renderStaffTab(container);
+          break;
+        case 'quests':
+          renderQuestsTab(container);
+          break;
+        case 'reputation':
+          renderReputationTab(container);
+          break;
+        case 'help':
+          renderHelpTab(container);
+          break;
+      }
+    }
+
+    // 1. 狀態欄與六大裝備系統
+    function renderStatusTab(el) {
+      const p = gameState.player;
+      // 計算裝備加成
+      let bonus = { charm: 0, diplomacy: 0, management: 0, culture: 0 };
+      Object.values(p.equipment).forEach(eq => {
+        if (eq && eq.bonus) {
+          Object.entries(eq.bonus).forEach(([k, v]) => bonus[k] = (bonus[k] || 0) + v);
+        }
+      });
+
+      const slots = [
+        { key: 'head', label: '頭部' },
+        { key: 'top', label: '上衣' },
+        { key: 'shawl', label: '披肩' },
+        { key: 'wrist', label: '手腕' },
+        { key: 'pants', label: '褲子' },
+        { key: 'shoes', label: '鞋子' }
+      ];
+
+      el.innerHTML = `
+        <div class="bg-stone-950/70 border border-amber-800/40 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between border-b border-stone-800 pb-2">
+            <div>
+              <h4 class="font-bold text-amber-300 text-base">${escapeHtml(p.name)} <span class="text-xs font-normal text-stone-400">(${escapeHtml(p.gender)} · ${p.age}歲)</span></h4>
+              <p class="text-xs text-amber-400/90">${escapeHtml(p.title)} · 境界 Lv.${p.level} (${p.exp}/${p.nextExp})</p>
+            </div>
+            <span class="text-xs px-2 py-1 rounded bg-amber-950 border border-amber-700/50 text-amber-200">${escapeHtml(p.personality)}</span>
+          </div>
+          <p class="text-xs text-stone-300"><span class="text-stone-400">外貌：</span>${escapeHtml(p.appearance)}</p>
+          <p class="text-xs text-stone-400 leading-relaxed"><span class="text-stone-300">身世背景：</span>${escapeHtml(p.background)}</p>
+        </div>
+
+        <!-- 四維屬性 -->
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-stone-900/90 border border-stone-800 rounded-lg p-2">
+            <div class="text-[11px] text-stone-400">魅力氣韻</div>
+            <div class="font-bold text-amber-300 text-sm">${p.stats.charm + bonus.charm} <span class="text-[10px] text-emerald-400">(+${bonus.charm})</span></div>
+          </div>
+          <div class="bg-stone-900/90 border border-stone-800 rounded-lg p-2">
+            <div class="text-[11px] text-stone-400">八面交際</div>
+            <div class="font-bold text-amber-300 text-sm">${p.stats.diplomacy + bonus.diplomacy} <span class="text-[10px] text-emerald-400">(+${bonus.diplomacy})</span></div>
+          </div>
+          <div class="bg-stone-900/90 border border-stone-800 rounded-lg p-2">
+            <div class="text-[11px] text-stone-400">會館管理</div>
+            <div class="font-bold text-amber-300 text-sm">${p.stats.management + bonus.management} <span class="text-[10px] text-emerald-400">(+${bonus.management})</span></div>
+          </div>
+          <div class="bg-stone-900/90 border border-stone-800 rounded-lg p-2">
+            <div class="text-[11px] text-stone-400">詩書才學</div>
+            <div class="font-bold text-amber-300 text-sm">${p.stats.culture + bonus.culture} <span class="text-[10px] text-emerald-400">(+${bonus.culture})</span></div>
+          </div>
+        </div>
+
+        <!-- 六大裝備槽位 -->
+        <div>
+          <h5 class="text-xs font-bold text-amber-300 mb-2">【隨身六大裝備槽位】（點擊可卸下至倉庫）</h5>
+          <div class="grid grid-cols-2 gap-2">
+            ${slots.map(s => {
+              const eq = p.equipment[s.key];
+              return `
+                <div class="bg-stone-950/75 border ${eq ? 'border-amber-700/50' : 'border-stone-800'} rounded-lg p-2.5 flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] text-stone-400">${s.label}</div>
+                    <div class="text-xs font-semibold ${eq ? 'text-amber-200' : 'text-stone-600'}">
+                      ${eq ? `${eq.icon} ${escapeHtml(eq.name)}` : '未穿戴'}
+                    </div>
+                  </div>
+                  ${eq ? `<button onclick="unequipItem('${s.key}')" class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300 hover:text-amber-300">卸下</button>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function unequipItem(slotKey) {
+      const eq = gameState.player.equipment[slotKey];
+      if (!eq) return;
+      gameState.warehouse.equipments.push(eq);
+      gameState.player.equipment[slotKey] = null;
+      playClickSound();
+      showToast(`已卸下【${eq.name}】放入倉庫裝備欄。`, 'gold');
+      renderTabContent();
+    }
+
+    // 2. 會館與長安地圖系統
+    function renderHallTab(el) {
+      const h = gameState.hall;
+      const woodQty = gameState.warehouse.items.find(i => i.id === 'item_wood')?.qty || 0;
+
+      el.innerHTML = `
+        <div class="bg-stone-950/80 border border-amber-700/50 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-stone-400">當前會館規模</div>
+            <div class="font-bold text-amber-300 text-base">${escapeHtml(h.name)} · Lv.${h.level} (${h.levelTitle})</div>
+            <div class="text-xs text-stone-300 mt-0.5">整潔度：<span class="text-emerald-400">${h.cleanliness}%</span> ｜ 庫存杉木料：<span class="text-amber-300">${woodQty} 根</span></div>
+          </div>
+          <button onclick="cleanHall()" class="btn-ancient px-3 py-1.5 rounded-lg text-xs">灑掃庭除<br/><span class="text-[10px] text-stone-400">整潔+25</span></button>
+        </div>
+
+        <!-- 會館格局修繕 -->
+        <div class="space-y-2">
+          <h5 class="text-xs font-bold text-amber-300">【會館內部格局修繕】（修繕可提升會館總等級與收益）</h5>
+          ${h.rooms.map(r => `
+            <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-200 text-xs sm:text-sm">${r.name} <span class="text-amber-400">Lv.${r.level}/${r.maxLevel}</span></span>
+                <span class="text-[11px] text-stone-400">${r.status}</span>
+              </div>
+              <p class="text-[11px] text-stone-400">${r.desc}</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] text-amber-300/90">修繕所需：${formatShortMoney(r.upgradeCost)} + 杉木×${r.woodReq}</span>
+                <button onclick="upgradeRoom('${r.id}')" ${r.level >= r.maxLevel ? 'disabled' : ''} class="btn-cinnabar px-3 py-1 rounded-lg text-xs font-semibold">
+                  ${r.level >= r.maxLevel ? '已臻至善' : '出資修繕'}
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- 長安城坊市地圖 -->
+        <div class="bg-stone-950/75 border border-amber-800/40 rounded-xl p-3 space-y-2">
+          <h5 class="text-xs font-bold text-amber-300">【大唐長安城 · 坊市輿圖】</h5>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-amber-950/30 border border-amber-500/50">
+              <div class="font-bold text-amber-300">📍 西市 · 永業坊（本館所在）</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">胡商雲集、煙火鼎盛，客源最廣。</div>
+            </div>
+            <button onclick="actionExploreWestMarket()" class="p-2.5 rounded-lg bg-stone-900 border border-stone-700 hover:border-amber-400 text-left">
+              <div class="font-bold text-stone-200">🏮 西市十字街</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">點擊前往採買食材、木料與尋訪人才</div>
+            </button>
+            <button onclick="actionVisitYamen()" class="p-2.5 rounded-lg bg-stone-900 border border-stone-700 hover:border-amber-400 text-left">
+              <div class="font-bold text-stone-200">🏛️ 永業坊衙署</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">拜會坊正與不良人，提升官府關係</div>
+            </button>
+            <button onclick="visitQujiang()" class="p-2.5 rounded-lg bg-stone-900 border border-stone-700 hover:border-amber-400 text-left">
+              <div class="font-bold text-stone-200">🌸 曲江池畔 · 文人雅集</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">花費 1兩 參與詩會，結交名士詩人</div>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function cleanHall() {
+      playClickSound();
+      advanceTime(1, 0);
+      gameState.hall.cleanliness = Math.min(100, gameState.hall.cleanliness + 25);
+      trackFlag('cleanCount');
+      showToast('你帶領夥計將會館裡外灑掃一新，整潔度提升！', 'gold');
+      renderAll();
+    }
+
+    function upgradeRoom(roomId) {
+      const room = gameState.hall.rooms.find(r => r.id === roomId);
+      if (!room || room.level >= room.maxLevel) return;
+
+      const woodItem = gameState.warehouse.items.find(i => i.id === 'item_wood');
+      if (!woodItem || woodItem.qty < room.woodReq) {
+        showToast(`修繕杉木料不足！需要 ${room.woodReq} 根，請前往西市木行購買。`, 'red');
+        return;
+      }
+      if (!spendMoney(room.upgradeCost, `修繕升級【${room.name}】`)) return;
+
+      woodItem.qty -= room.woodReq;
+      room.level += 1;
+      room.upgradeCost = Math.round(room.upgradeCost * 1.6);
+      room.woodReq += 1;
+
+      const statusLabels = ['荒廢堆滿雜物', '煥然一新、窗明几淨', '雕樑畫棟、雅緻非凡', '金碧輝煌、長安一絕', '鬼斧神工、盛世名勝'];
+      room.status = statusLabels[Math.min(room.level, statusLabels.length - 1)];
+
+      // 重新計算會館總等級
+      const totalRoomLv = gameState.hall.rooms.reduce((s, r) => s + r.level, 0);
+      if (totalRoomLv >= 10) {
+        gameState.hall.level = 4;
+        gameState.hall.levelTitle = '長安名樓';
+      } else if (totalRoomLv >= 7) {
+        gameState.hall.level = 3;
+        gameState.hall.levelTitle = '坊間雅集';
+      } else if (totalRoomLv >= 4) {
+        gameState.hall.level = 2;
+        gameState.hall.levelTitle = '街角小館';
+      }
+
+      if (room.id === 'kitchen') {
+        const before = gameState.menu.filter(d => d.unlocked).map(d => d.id);
+        refreshMenuUnlocks();
+        const fresh = gameState.menu.filter(d => d.unlocked && !before.includes(d.id));
+        if (fresh.length) showToast(`後廚升級！解鎖新菜品：${fresh.map(d => d.name).join('、')}`, 'gold');
+      }
+
+      gameState.reputation.score += 10;
+      playSystemBindSound();
+      pushStoryBlock({
+        speaker: `【土木興造 · ${room.name}竣工】`,
+        paragraphs: [
+          `木匠師傅們忙活了半日，【${room.name}】終於修繕完畢，晉升為 <span class="text-amber-300 font-bold">Lv.${room.level}（${room.status}）</span>！`,
+          `會館面貌一新，路過街坊紛紛駐足稱讚，當地聲望 +10！`
+        ],
+        choices: getDefaultChoices()
+      });
+
+      checkQuestProgress();
+      saveGame(false);
+      renderAll();
+    }
+
+    function visitQujiang() {
+      if (!spendMoney(10000, '曲江池文人詩會束脩與茶資')) return;
+      advanceTime(2, 30);
+      gameState.reputation.scholar += 12;
+      trackFlag('qujiangCount');
+      gameState.reputation.score += 8;
+      gameState.player.stats.culture += 3;
+      gainExp(25);
+      pushStoryBlock({
+        speaker: '【曲江池畔 · 詩酒風流】',
+        location: '長安城 · 曲江池亭台',
+        paragraphs: [
+          `你攜琴赴約曲江文會，席間吟詩作對、暢談盛世氣象，令幾位國子監太學生與名士大為折服！`,
+          `<span class="text-emerald-400">文人評價 +12，當地聲望 +8，館主才學 +3！</span>`
+        ],
+        choices: getDefaultChoices()
+      });
+      renderAll();
+    }
+
+    // 3. 姑娘養成系統
+    function renderGirlsTab(el) {
+      const outfits = ['藕荷色齊胸襦裙', '月白織銀文人衫', '石榴紅金絲舞裙', '碧水煙羅仙子裙'];
+      const makeups = ['淡掃蛾眉 · 珍珠妝', '花鈿紅妝 · 灼灼桃花', '遠山黛眉 · 清冷書卷妝'];
+
+      el.innerHTML = `
+        <div class="bg-stone-950/75 border border-amber-800/40 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <h5 class="text-xs font-bold text-amber-300">【會館芳華錄 · 姑娘養成】</h5>
+            <p class="text-[11px] text-stone-400">安排才藝練習、更換唐風衣裳妝容，提升營業魅力加成。</p>
+          </div>
+          <button onclick="actionTrainGirl()" class="btn-cinnabar px-3 py-1.5 rounded-lg text-xs font-bold">統一排練</button>
+        </div>
+
+        <div class="space-y-3">
+          ${gameState.girls.map((g, idx) => `
+            <div class="bg-stone-900/90 border border-amber-700/45 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-amber-200 text-base">${escapeHtml(g.name)}</span>
+                    <span class="text-xs text-stone-400">${g.age}歲</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/40">${g.route}</span>
+                  </div>
+                  <p class="text-[11px] text-stone-400 mt-1">${escapeHtml(g.origin)}</p>
+                </div>
+                <span class="text-xs text-emerald-400 font-semibold">練習 ${g.practiceDays} 日</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center bg-stone-950/70 rounded-lg p-2 text-xs">
+                <div>
+                  <div class="text-[10px] text-stone-400">主修才藝</div>
+                  <div class="text-amber-200 font-semibold">${g.talentType}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-stone-400">才藝造詣</div>
+                  <div class="text-amber-300 font-bold">${g.talentScore}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-stone-400">風華魅力</div>
+                  <div class="text-pink-300 font-bold">${g.charm}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-stone-400 block mb-0.5">當前衣裳</label>
+                  <select onchange="changeGirlStyle(${idx}, 'outfit', this.value)" class="w-full bg-stone-950 border border-stone-700 rounded px-2 py-1 text-amber-100 text-xs">
+                    ${outfits.map(o => `<option value="${o}" ${g.outfit === o ? 'selected' : ''}>${o}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-stone-400 block mb-0.5">當前妝容</label>
+                  <select onchange="changeGirlStyle(${idx}, 'makeup', this.value)" class="w-full bg-stone-950 border border-stone-700 rounded px-2 py-1 text-amber-100 text-xs">
+                    ${makeups.map(m => `<option value="${m}" ${g.makeup === m ? 'selected' : ''}>${m}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function changeGirlStyle(idx, field, val) {
+      const g = gameState.girls[idx];
+      if (!g) return;
+      g[field] = val;
+      g.charm += 1;
+      playClickSound();
+      showToast(`已為【${g.name}】換上新裝「${val}」，魅力 +1！`, 'gold');
+      renderTabContent();
+    }
+
+    // 4. 菜單與後廚系統
+    function renderMenuTab(el) {
+      el.innerHTML = `
+        <div class="bg-stone-950/75 border border-amber-800/40 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <h5 class="text-xs font-bold text-amber-300">【會館珍饈菜單】</h5>
+            <p class="text-[11px] text-stone-400">可微調菜品售價，開張營業時將消耗對應食材並結算銀兩。</p>
+          </div>
+          <button onclick="actionOpenBusiness()" class="btn-cinnabar px-3 py-1.5 rounded-lg text-xs font-bold">開張迎客</button>
+        </div>
+
+        <div class="space-y-2.5">
+          ${gameState.menu.map((d, idx) => {
+            const ing = gameState.warehouse.ingredients.find(i => i.id === d.ingId);
+            return `
+              <div class="bg-stone-900/90 border ${d.unlocked ? 'border-stone-800' : 'border-stone-800/40 opacity-60'} rounded-xl p-3 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 mr-1.5">${d.category}</span>
+                    <span class="font-bold text-amber-200 text-sm">${d.name}</span>
+                  </div>
+                  <span class="text-xs font-bold text-amber-300">${d.unlocked ? formatShortMoney(d.priceWen) : `未解鎖（需 ${d.unlockKitchen || 2} 級後廚）`}</span>
+                </div>
+                <p class="text-[11px] text-stone-400">${d.desc}</p>
+                ${d.unlocked ? `
+                  <div class="flex items-center justify-between pt-1 text-[11px]">
+                    <span class="text-stone-300">所需食材：${ing?.name || '無'}（庫存 <strong class="${(ing?.qty || 0) > 0 ? 'text-emerald-400' : 'text-red-400'}">${ing?.qty || 0}</strong>）｜受歡迎度 ${d.popularity}%</span>
+                    <div class="flex items-center gap-1">
+                      <button onclick="adjustDishPrice(${idx}, -20)" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200">-20文</button>
+                      <button onclick="adjustDishPrice(${idx}, 20)" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-200">+20文</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function adjustDishPrice(idx, delta) {
+      const dish = gameState.menu[idx];
+      if (!dish) return;
+      dish.priceWen = Math.max(50, dish.priceWen + delta);
+      playClickSound();
+      renderTabContent();
+    }
+
+    // 5. 倉庫系統（物品欄、食材欄、裝備欄、其他欄）
+    let warehouseSubTab = 'items';
+    function renderWarehouseTab(el) {
+      const w = gameState.warehouse;
+      el.innerHTML = `
+        <div class="grid grid-cols-4 gap-1.5 text-xs">
+          <button onclick="setWarehouseSub('items')" class="py-1.5 rounded-lg border ${warehouseSubTab === 'items' ? 'tab-active' : 'border-stone-800 bg-stone-900 text-stone-300'}">物品欄 (${w.items.length})</button>
+          <button onclick="setWarehouseSub('ingredients')" class="py-1.5 rounded-lg border ${warehouseSubTab === 'ingredients' ? 'tab-active' : 'border-stone-800 bg-stone-900 text-stone-300'}">食材欄 (${w.ingredients.length})</button>
+          <button onclick="setWarehouseSub('equipments')" class="py-1.5 rounded-lg border ${warehouseSubTab === 'equipments' ? 'tab-active' : 'border-stone-800 bg-stone-900 text-stone-300'}">裝備欄 (${w.equipments.length})</button>
+          <button onclick="setWarehouseSub('others')" class="py-1.5 rounded-lg border ${warehouseSubTab === 'others' ? 'tab-active' : 'border-stone-800 bg-stone-900 text-stone-300'}">其他欄 (${w.others.length})</button>
+        </div>
+        <div id="warehouse-list" class="space-y-2 pt-1"></div>
+      `;
+
+      const listEl = document.getElementById('warehouse-list');
+      if (warehouseSubTab === 'items') {
+        listEl.innerHTML = w.items.filter(i => i.qty > 0).map(item => `
+          <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-amber-200 text-xs sm:text-sm">${item.name} <span class="text-amber-400">×${item.qty}</span></div>
+              <div class="text-[11px] text-stone-400 mt-0.5">${item.desc}</div>
+            </div>
+            ${item.usable ? `<button onclick="useWarehouseItem('${item.id}')" class="btn-cinnabar px-3 py-1 rounded-lg text-xs shrink-0">使用</button>` : ''}
+          </div>
+        `).join('') || '<p class="text-xs text-stone-500 text-center py-6">物品欄空空如也</p>';
+      } else if (warehouseSubTab === 'ingredients') {
+        listEl.innerHTML = w.ingredients.map(ing => `
+          <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-amber-200 text-xs sm:text-sm">${ing.name}</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">${ing.desc}</div>
+            </div>
+            <span class="text-xs font-bold ${ing.qty > 0 ? 'text-emerald-400' : 'text-red-400'}">庫存 ${ing.qty} 份</span>
+          </div>
+        `).join('');
+      } else if (warehouseSubTab === 'equipments') {
+        listEl.innerHTML = w.equipments.map((eq, idx) => `
+          <div class="bg-stone-900/90 border border-amber-800/40 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-amber-200 text-xs sm:text-sm">${eq.icon} ${eq.name}</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">${eq.desc}</div>
+            </div>
+            <button onclick="equipFromWarehouse(${idx})" class="btn-cinnabar px-3 py-1 rounded-lg text-xs shrink-0">穿戴</button>
+          </div>
+        `).join('') || '<p class="text-xs text-stone-500 text-center py-6">倉庫中暫無閒置裝備</p>';
+      } else {
+        listEl.innerHTML = w.others.map(oth => `
+          <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-3">
+            <div class="font-bold text-amber-200 text-xs sm:text-sm">${oth.name} <span class="text-stone-400">×${oth.qty}</span></div>
+            <div class="text-[11px] text-stone-400 mt-0.5">${oth.desc}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function setWarehouseSub(sub) {
+      playClickSound();
+      warehouseSubTab = sub;
+      renderTabContent();
+    }
+
+    function useWarehouseItem(itemId) {
+      const item = gameState.warehouse.items.find(i => i.id === itemId);
+      if (!item || item.qty <= 0) return;
+      if (item.effect === 'incense') {
+        item.qty -= 1;
+        gameState.hall.cleanliness = Math.min(100, gameState.hall.cleanliness + 25);
+        gameState.reputation.score += 5;
+        playSystemBindSound();
+        showToast('點燃安神龍腦香，滿堂幽香繚繞，整潔度 +25、聲望 +5！', 'gold');
+        renderAll();
+      }
+    }
+
+    function equipFromWarehouse(idx) {
+      const eq = gameState.warehouse.equipments[idx];
+      if (!eq) return;
+      const oldEq = gameState.player.equipment[eq.slot];
+      gameState.warehouse.equipments.splice(idx, 1);
+      if (oldEq) gameState.warehouse.equipments.push(oldEq);
+      gameState.player.equipment[eq.slot] = eq;
+      playClickSound();
+      showToast(`已穿戴【${eq.name}】！`, 'gold');
+      renderAll();
+    }
+
+    // 6. 帳冊系統
+    function renderLedgerTab(el) {
+      const totalIncome = gameState.ledger.filter(l => l.type === '收入').reduce((s, l) => s + l.amountWen, 0);
+      const totalExpense = gameState.ledger.filter(l => l.type === '支出').reduce((s, l) => s + l.amountWen, 0);
+
+      el.innerHTML = `
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-stone-950/80 border border-emerald-800/40 rounded-xl p-2.5">
+            <div class="text-stone-400">累計總進帳</div>
+            <div class="font-bold text-emerald-400 text-sm mt-0.5">+${formatShortMoney(totalIncome)}</div>
+          </div>
+          <div class="bg-stone-950/80 border border-red-900/40 rounded-xl p-2.5">
+            <div class="text-stone-400">累計總開銷</div>
+            <div class="font-bold text-red-400 text-sm mt-0.5">-${formatShortMoney(totalExpense)}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <h5 class="text-xs font-bold text-amber-300">【會館銀兩流水明細】（周老實手書）</h5>
+          ${gameState.ledger.slice(0, 25).map(entry => `
+            <div class="bg-stone-900/85 border border-stone-800 rounded-lg p-2.5 flex items-center justify-between text-xs">
+              <div>
+                <div class="text-stone-200 font-medium">${escapeHtml(entry.item)}</div>
+                <div class="text-[10px] text-stone-500">${entry.time} ｜ 結餘 ${formatShortMoney(entry.balanceWen)}</div>
+              </div>
+              <span class="font-bold shrink-0 ${entry.type === '收入' ? 'text-emerald-400' : 'text-red-400'}">
+                ${entry.type === '收入' ? '+' : '-'}${formatShortMoney(entry.amountWen)}
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 7. 員工系統
+    const STAFF_POOL = [
+      { id: 'staff_2', name: '李大勺', age: 35, role: '火頭廚師', skill: 45, loyalty: 75, dailyWageWen: 700, hireCost: 15000, bio: '曾在東市酒樓掌勺，擅長炙烤羊肉與熬製高湯。' },
+      { id: 'staff_3', name: '趙鐵柱', age: 27, role: '門前護院', skill: 50, loyalty: 80, dailyWageWen: 600, hireCost: 12000, bio: '退伍府兵，身強力壯，有他在無人敢來會館鬧事。' },
+      { id: 'staff_4', name: '孫巧娘', age: 29, role: '點心廚娘', skill: 48, loyalty: 78, dailyWageWen: 550, hireCost: 11000, bio: '蒸糕揉面的一把好手，做的桂花蜜糕連坊正夫人都愛吃。' },
+      { id: 'staff_5', name: '錢算盤', age: 41, role: '精明帳房', skill: 60, loyalty: 70, dailyWageWen: 800, hireCost: 18000, bio: '前聚寶行的老帳房，一雙銳眼能看穿任何假帳。' },
+      { id: 'staff_6', name: '阿福', age: 19, role: '機靈跑堂', skill: 40, loyalty: 85, dailyWageWen: 400, hireCost: 6000, bio: '西市長大的孤兒，腿腳麻利、嘴甜會來事。' },
+      { id: 'staff_7', name: '胡百里', age: 33, role: '西域通譯', skill: 55, loyalty: 72, dailyWageWen: 750, hireCost: 16000, bio: '通曉數國語言的胡商之後，接待西域貴客不在話下。' },
+      { id: 'staff_8', name: '陸清歡', age: 24, role: '樂坊琴師', skill: 52, loyalty: 76, dailyWageWen: 650, hireCost: 14000, bio: '落第樂工之後，擅長簫笛合奏，可為姑娘們伴奏。' }
+    ];
+    const RANDOM_SURNAMES = ['張', '王', '李', '趙', '孫', '周', '吳', '鄭', '馮', '陳', '沈', '韓', '楊', '朱', '許', '何', '呂', '蕭'];
+    const RANDOM_GIVEN_M = ['大牛', '二郎', '長順', '文遠', '來喜', '德旺', '石頭', '茂才', '守仁', '三寶'];
+    const RANDOM_GIVEN_F = ['阿蓮', '秀娥', '巧姑', '春桃', '杏兒', '翠兒', '素娘', '菱花'];
+    const RANDOM_ROLES = [
+      { role: '跑堂夥計', wage: 380, bios: ['腿腳勤快，端茶遞水從不出錯。', '嘴皮子利索，最會招呼熟客。'] },
+      { role: '幫廚雜役', wage: 350, bios: ['力氣大、肯吃苦，後廚粗活一把抓。', '洗菜切墩樣樣來得，從不偷懶。'] },
+      { role: '採買管事', wage: 450, bios: ['對西市物價門兒清，最會討價還價。', '識貨眼尖，專挑新鮮食材。'] },
+      { role: '巡夜護院', wage: 500, bios: ['練過幾年拳腳，夜裡守門讓人安心。', '曾在鏢局跑過腿，警覺性極高。'] },
+      { role: '灑掃侍從', wage: 330, bios: ['手腳麻利，會館被他收拾得一塵不染。', '心細如髮，連門縫都擦得發亮。'] },
+      { role: '雜役樂工', wage: 480, bios: ['略通絲竹，閒時可為客人助興。', '吹得一手好笛，頗有幾分雅趣。'] }
+    ];
+    const STAFF_CAP = 12;
+    const RANDOM_RECRUIT_COST = 8000;
+
+    function renderStaffTab(el) {
+      const candidates = STAFF_POOL.filter(c => !gameState.staff.some(s => s.id === c.id));
+      const full = gameState.staff.length >= STAFF_CAP;
+
+      el.innerHTML = `
+        <div class="space-y-2">
+          <h5 class="text-xs font-bold text-amber-300">【在職人員名錄】（共 ${gameState.staff.length} / ${STAFF_CAP} 人）</h5>
+          ${gameState.staff.map(s => `
+            <div class="bg-stone-900/90 border border-amber-800/40 rounded-xl p-3 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-200 text-sm">${escapeHtml(s.name)} <span class="text-xs font-normal text-amber-400">[${s.role}]</span></span>
+                <span class="text-xs text-stone-300">日薪：${formatShortMoney(s.dailyWageWen)}</span>
+              </div>
+              <p class="text-[11px] text-stone-400">${s.bio}</p>
+              <div class="text-[11px] text-emerald-400">年齡：${s.age} ｜ 忠誠度：${s.loyalty}% ｜ 業務熟練：${s.skill}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-stone-800">
+          <div class="flex items-center justify-between gap-2">
+            <h5 class="text-xs font-bold text-amber-300">【市井招賢榜】（擴充人手）</h5>
+            <button onclick="randomRecruitStaff()" ${full ? 'disabled' : ''} class="btn-cinnabar px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">🎲 隨機招募 (${formatShortMoney(RANDOM_RECRUIT_COST)})</button>
+          </div>
+          ${full ? `<div class="text-[11px] text-stone-500">會館人手已滿（上限 ${STAFF_CAP} 人）。</div>` : ''}
+          ${candidates.length === 0 ? `<div class="text-center text-[11px] text-stone-500 py-2">招賢榜上的賢才都已入職，可使用「隨機招募」尋訪新人。</div>` : ''}
+          ${candidates.map(c => `
+            <div class="bg-stone-950/75 border border-stone-800 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-stone-200 text-xs">${c.name} · <span class="text-amber-300">${c.role}</span></div>
+                <div class="text-[11px] text-stone-400">${c.bio}（熟練 ${c.skill}｜日薪 ${formatShortMoney(c.dailyWageWen)}）</div>
+              </div>
+              <button onclick="hireStaff('${c.id}')" ${full ? 'disabled' : ''} class="btn-cinnabar px-3 py-1.5 rounded-lg text-xs shrink-0">聘用 (${formatShortMoney(c.hireCost)})</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function hireStaff(cid) {
+      const c = STAFF_POOL.find(x => x.id === cid);
+      if (!c || gameState.staff.some(s => s.id === cid)) return;
+      if (gameState.staff.length >= STAFF_CAP) { showToast('會館人手已滿，無法再招募。', 'red'); return; }
+      if (!spendMoney(c.hireCost, `聘用員工【${c.name}】安家費`)) return;
+
+      gameState.staff.push(Object.assign({}, c));
+      gameState.reputation.score += 4;
+      showToast(`成功招募【${c.name}】擔任${c.role}！`, 'gold');
+      renderAll();
+    }
+
+    function randomRecruitStaff() {
+      if (gameState.staff.length >= STAFF_CAP) { showToast('會館人手已滿，無法再招募。', 'red'); return; }
+      if (!spendMoney(RANDOM_RECRUIT_COST, '市井尋訪招募新夥計')) return;
+
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      let name = '';
+      for (let i = 0; i < 20; i++) {
+        const female = Math.random() < 0.4;
+        name = pick(RANDOM_SURNAMES) + pick(female ? RANDOM_GIVEN_F : RANDOM_GIVEN_M);
+        if (!gameState.staff.some(s => s.name === name)) break;
+      }
+      const r = pick(RANDOM_ROLES);
+      const skill = rnd(30, 65);
+      const staff = {
+        id: `staff_r_${Date.now()}_${rnd(100, 999)}`,
+        name,
+        age: rnd(18, 50),
+        role: r.role,
+        skill,
+        loyalty: rnd(55, 90),
+        dailyWageWen: r.wage + (skill - 30) * 6,
+        bio: pick(r.bios)
+      };
+      gameState.staff.push(staff);
+      gameState.reputation.score += 2;
+      showToast(`尋訪有成！【${staff.name}】擔任${staff.role}（熟練 ${staff.skill}、日薪 ${formatShortMoney(staff.dailyWageWen)}）`, 'gold');
+      renderAll();
+    }
+
+    // 8. 任務系統（主線十章與多樣支線）
+    let questView = 'main';
+    function setQuestView(v) {
+      playClickSound();
+      questView = v;
+      renderTabContent();
+    }
+
+    function renderQuestObjectives(q) {
+      return q.objectives.map(o => {
+        const cur = getQuestMetric(o.key);
+        const done = cur >= o.target;
+        const fmt = o.key === 'money' ? formatShortMoney : (x => x);
+        const progress = o.target > 1 ? `（${fmt(Math.min(cur, o.target))} / ${fmt(o.target)}）` : '';
+        const pct = Math.min(100, Math.round(cur / o.target * 100));
+        return `
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2 ${done ? 'text-emerald-400' : 'text-stone-300'}">
+              <span>${done ? '☑' : '☐'}</span>
+              <span>${o.text}${progress}</span>
+            </div>
+            ${o.target > 1 ? `<div class="h-1 rounded bg-stone-800 overflow-hidden ml-5"><div class="h-1 ${done ? 'bg-emerald-500' : 'bg-amber-500'}" style="width:${pct}%"></div></div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function renderQuestsTab(el) {
+      ensureQuestLog();
+      const log = gameState.questLog;
+      log.unseen = 0;
+      updateQuestDot();
+
+      const stage = log.stage;
+      const mainDone = MAIN_QUESTS.filter(q => log.completed[q.id]).length;
+      const sideAvail = SIDE_QUESTS.filter(q => !log.completed[q.id] && q.unlock <= stage);
+            const sideDone = SIDE_QUESTS.filter(q => log.completed[q.id]);
+
+      const tabBtn = (v, label) => `
+        <button onclick="setQuestView('${v}')" class="py-1.5 rounded-lg border text-xs font-semibold ${questView === v ? 'tab-active' : 'border-stone-800 bg-stone-900 text-stone-300'}">${label}</button>`;
+
+      let body = '';
+      if (questView === 'main') {
+        body = `
+          <div class="bg-stone-950/75 border border-amber-800/40 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-amber-300">【天命主線 · 貞觀長安傳】</span>
+              <span class="text-stone-300">${mainDone} / ${MAIN_QUESTS.length} 章</span>
+            </div>
+            <div class="h-1.5 rounded bg-stone-800 overflow-hidden"><div class="h-1.5 bg-amber-500" style="width:${mainDone / MAIN_QUESTS.length * 100}%"></div></div>
+            <p class="text-[11px] text-stone-400">主線劇情環環相扣，完成當章全部目標即自動發放獎勵與經驗，並開啟下一章。</p>
+          </div>
+          ${MAIN_QUESTS.map(q => {
+            const done = !!log.completed[q.id];
+            const active = q.no === stage;
+            if (done) {
+              return `
+                <details class="bg-stone-900/70 border border-stone-800 rounded-xl p-3">
+                  <summary class="cursor-pointer text-xs flex items-center justify-between">
+                    <span class="text-stone-300">${q.chapter} · 《${q.title}》</span>
+                    <span class="text-emerald-400 font-semibold">已完成 ✔</span>
+                  </summary>
+                  <p class="text-xs text-stone-400 leading-relaxed mt-2">${q.outro}</p>
+                  <p class="text-[11px] text-amber-300/80 mt-1.5">獲得：${describeReward(q.reward)}</p>
+                </details>`;
+            }
+            if (active) {
+              return `
+                <div class="bg-stone-900/95 border border-amber-600/60 rounded-xl p-3.5 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-900/80 text-amber-200">主線劇情 · ${q.chapter}</span>
+                    <span class="text-xs font-semibold text-amber-400">進行中</span>
+                  </div>
+                  <h4 class="font-bold text-amber-200 text-sm">《${q.title}》</h4>
+                  <p class="text-xs text-stone-300 leading-relaxed">${q.story}</p>
+                  <div class="bg-stone-950/75 rounded-lg p-2.5 space-y-1.5 text-xs">${renderQuestObjectives(q)}</div>
+                  <div class="text-[11px] text-amber-300/90 pt-1">完成獎勵：${describeReward(q.reward)}</div>
+                </div>`;
+            }
+            return '';
+          }).join('')}
+        `;
+      } else if (questView === 'side') {
+        body = `
+          <div class="bg-stone-950/75 border border-amber-800/40 rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-amber-300">【市井委託 · 支線任務】</span>
+              <span class="text-stone-300">已完成 ${sideDone.length} / ${SIDE_QUESTS.length}</span>
+            </div>
+            <p class="text-[11px] text-stone-400">支線涵蓋經營、建設、養成、交際、慈善等多種類型，達成條件即自動發放獎勵與經驗，新的委託會隨劇情推進陸續出現。</p>
+          </div>
+          ${sideAvail.length === 0 ? `<div class="text-center text-xs text-stone-500 py-4">目前沒有進行中的支線委託，推進主線可開啟更多！</div>` : ''}
+          ${sideAvail.map(q => `
+            <div class="bg-stone-900/95 border border-stone-700 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-800 text-stone-300">支線委託 · ${q.cat}</span>
+                <span class="text-xs font-semibold text-amber-400">進行中</span>
+              </div>
+              <h4 class="font-bold text-amber-200 text-sm">《${q.title}》</h4>
+              <p class="text-xs text-stone-300 leading-relaxed">${q.story}</p>
+              <div class="bg-stone-950/75 rounded-lg p-2.5 space-y-1.5 text-xs">${renderQuestObjectives(q)}</div>
+              <div class="text-[11px] text-amber-300/90">完成獎勵：${describeReward(q.reward)}</div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        const doneMain = MAIN_QUESTS.filter(q => log.completed[q.id]);
+        const all = [...doneMain.map(q => ({ tag: `主線 · ${q.chapter}`, q })), ...sideDone.map(q => ({ tag: `支線 · ${q.cat}`, q }))];
+        body = all.length === 0
+          ? `<div class="text-center text-xs text-stone-500 py-6">尚未完成任何任務，快去經營會館吧！</div>`
+          : all.map(({ tag, q }) => `
+            <div class="bg-stone-900/70 border border-stone-800 rounded-xl p-3 space-y-0.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-stone-300">《${q.title}》</span>
+                <span class="text-emerald-400">${tag} ✔</span>
+              </div>
+              <div class="text-[11px] text-amber-300/80">已獲得：${describeReward(q.reward)}</div>
+            </div>`).join('');
+      }
+
+      el.innerHTML = `
+        <div class="space-y-3">
+          <div class="grid grid-cols-3 gap-2">
+            ${tabBtn('main', `主線劇情 (${mainDone}/${MAIN_QUESTS.length})`)}
+            ${tabBtn('side', `支線委託 (${sideAvail.length})`)}
+            ${tabBtn('done', `已完成 (${mainDone + sideDone.length})`)}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    // 9. 聲望與官場系統
+    function renderReputationTab(el) {
+      const r = gameState.reputation;
+      const rankName = getReputationRank(r.score);
+
+      el.innerHTML = `
+        <div class="bg-stone-950/80 border border-amber-700/50 rounded-xl p-3.5 text-center space-y-1">
+          <div class="text-xs text-stone-400">長安城綜合名望</div>
+          <div class="font-calligraphy text-3xl text-amber-300">${r.score} <span class="text-base text-emerald-400">（${rankName}）</span></div>
+          <p class="text-[11px] text-stone-400">聲望越高，慕名而來的達官顯貴與富商越多。</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5">
+            <div class="text-stone-400">百姓口碑</div>
+            <div class="font-bold text-amber-200 text-base mt-0.5">${r.folk}</div>
+          </div>
+          <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5">
+            <div class="text-stone-400">文人雅評</div>
+            <div class="font-bold text-amber-200 text-base mt-0.5">${r.scholar}</div>
+          </div>
+          <div class="bg-stone-900 border border-stone-800 rounded-xl p-2.5">
+            <div class="text-stone-400">官府交情</div>
+            <div class="font-bold text-amber-200 text-base mt-0.5">${r.official}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h5 class="text-xs font-bold text-amber-300">【長安盛事與籌備活動】</h5>
+          <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-amber-200 text-xs">🏮 籌備「西市百花茶會」</div>
+              <div class="text-[11px] text-stone-400">出資 2兩50錢 贊助坊間茶會，大幅提升百姓口碑與文人雅評。</div>
+            </div>
+            <button onclick="sponsorLocalEvent('tea_fest', 25000, '西市百花茶會', 18)" class="btn-cinnabar px-3 py-1.5 rounded-lg text-xs shrink-0">出資籌備</button>
+          </div>
+          <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-amber-200 text-xs">📜 捐助「永業坊義學修繕」</div>
+              <div class="text-[11px] text-stone-400">出資 3兩00錢 捐助坊間學堂，獲得官府嘉獎與全城美名。</div>
+            </div>
+            <button onclick="sponsorLocalEvent('school_charity', 30000, '永業坊義學修繕', 25)" class="btn-cinnabar px-3 py-1.5 rounded-lg text-xs shrink-0">樂善好施</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function sponsorLocalEvent(eventKey, costWen, eventName, repGain) {
+      if (!spendMoney(costWen, `贊助籌備《${eventName}》`)) return;
+      advanceTime(3, 0);
+      gameState.reputation.score += repGain;
+      trackFlag('sponsorCount');
+      gameState.reputation.folk += 10;
+      gameState.reputation.official += 8;
+      gainExp(30);
+      playSystemBindSound();
+      pushStoryBlock({
+        speaker: `【盛事名動 · ${eventName}】`,
+        paragraphs: [
+          `你慷慨解囊贊助籌備《${eventName}》，會館名號隨之傳遍長安西市大街小巷！`,
+          `<span class="text-emerald-400">當地總聲望暴漲 +${repGain}，百姓口碑與官府好感大幅提升！</span>`
+        ],
+        choices: getDefaultChoices()
+      });
+      checkQuestProgress();
+      renderAll();
+    }
+
+    function getReputationRank(score) {
+      if (score >= 150) return '名動京華';
+      if (score >= 80) return '長安名館';
+      if (score >= 45) return '小有名氣';
+      if (score >= 25) return '坊間熟面';
+      return '籍籍無名';
+    }
+
+    // 10. 《功能》說明與存檔管理
+    function renderHelpTab(el) {
+      el.innerHTML = `
+        <div class="bg-stone-950/80 border border-amber-700/50 rounded-xl p-4 space-y-2.5 text-xs leading-relaxed">
+          <h4 class="font-bold text-amber-300 text-sm">❖ 天命會館養成系統 · 操作指南 ❖</h4>
+          <p class="text-stone-300">歡迎宿主降臨架空盛唐！本系統為您提供全方位的會館經營輔助：</p>
+          <ul class="list-disc list-inside space-y-1 text-stone-300">
+            <li><strong class="text-amber-200">銀兩換算：</strong>1000文 = 1錢，10錢 = 1兩（即 1兩 = 10000文）。</li>
+            <li><strong class="text-amber-200">劇情小說互動：</strong>在左側對話欄輸入任何話語，或輸入《功能》皆可觸發活人感回應。</li>
+            <li><strong class="text-amber-200">經營循環：</strong>西市採買食材木料 ➔ 後廚開張營業賺銀 ➔ 修繕大堂與雅間 ➔ 培養姑娘才藝 ➔ 結交官員籌備盛會。</li>
+          </ul>
+          <div class="pt-3 border-t border-stone-800 flex flex-wrap gap-2">
+            <button onclick="saveGame(true)" class="btn-cinnabar px-4 py-2 rounded-lg font-bold">立即手動存檔</button>
+            <button onclick="openSaveManager()" class="btn-ancient px-4 py-2 rounded-lg">📂 存檔管理</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 頂部狀態欄與全局 UI 渲染 ====================
+    function renderAll() {
+      if (!gameState) return;
+      checkQuestProgress();
+      document.getElementById('hdr-hall-name').textContent = gameState.hall.name;
+      document.getElementById('hdr-hall-level').textContent = `Lv.${gameState.hall.level} ${gameState.hall.levelTitle}`;
+      document.getElementById('hdr-player-name').textContent = gameState.player.name;
+      document.getElementById('hdr-player-title').textContent = gameState.player.title;
+      document.getElementById('hdr-reputation').textContent = gameState.reputation.score;
+      document.getElementById('hdr-rep-rank').textContent = `(${getReputationRank(gameState.reputation.score)})`;
+
+      const t = gameState.time;
+      document.getElementById('hdr-time-period').textContent = getTimePeriodLabel(t.hour);
+      document.getElementById('hdr-datetime').textContent = `公元 ${t.year} 年 ${t.month} 月 ${t.day} 日, ${String(t.hour).padStart(2, '0')} 點 ${String(t.minute).padStart(2, '0')} 分`;
+      document.getElementById('hdr-money').textContent = formatMoney(gameState.moneyWen);
+
+      const activeMain = getActiveMainQuest();
+      document.getElementById('scene-main-quest-badge').textContent = activeMain ? `${activeMain.chapter} · ${activeMain.title}` : '盛世華章 · 自由經營';
+
+      renderTabContent();
+    }
+
+    // ==================== 彈窗與系統工具函式 ====================
+    function toggleFunctionDrawer() {
+      playClickSound();
+      const modal = document.getElementById('function-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    function openRenameModal() {
+      playClickSound();
+      document.getElementById('rename-input').value = gameState.hall.name === '無名破爛會館' ? '' : gameState.hall.name;
+      document.getElementById('rename-modal').classList.remove('hidden');
+    }
+
+    function closeRenameModal() {
+      document.getElementById('rename-modal').classList.add('hidden');
+    }
+
+    function confirmRenameHall() {
+      const val = document.getElementById('rename-input').value.trim();
+      if (!val) {
+        showToast('請輸入新的會館匾額名稱！', 'red');
+        return;
+      }
+      gameState.hall.name = val;
+      gameState.hall.renamed = true;
+      closeRenameModal();
+      playSystemBindSound();
+      pushStoryBlock({
+        speaker: '【吉時懸匾 · 氣象一新】',
+        location: `長安城 · ${val}`,
+        paragraphs: [
+          `爆竹聲響，紅綢落下！嶄新的木匾高懸於門楣之上，上書四個大字——【${escapeHtml(val)}】！`,
+          `周老實激動得老淚縱橫：「好名字！咱們【${escapeHtml(val)}】從今日起，定要在這長安城裡闖出一番名堂！」`
+        ],
+        choices: getDefaultChoices()
+      });
+      checkQuestProgress();
+      saveGame(false);
+      renderAll();
+    }
+
+    // ==================== 存檔系統 v2 ====================
+    // 多欄位（自動＋3 個手動）、校驗碼、舊版自動遷移、讀檔前備份、匯出／匯入檔案與存檔代碼
+    const SAVE_PREFIX = 'tang_hall_rpg_save_v2:';
+    const LEGACY_SAVE_KEY = 'tang_hall_rpg_save_v1';
+    const SAVE_SLOTS = [
+      { id: 'auto', label: '自動存檔' },
+      { id: 'slot1', label: '手動欄位 1' },
+      { id: 'slot2', label: '手動欄位 2' },
+      { id: 'slot3', label: '手動欄位 3' }
+    ];
+    const CODE_PREFIX = 'TANGHALL2:';
+    let storageOK = true;
+    let storageWarned = false;
+    let lastBackupAt = 0;
+    let armedConfirm = {};
+
+    function hashStr(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h.toString(16);
+    }
+
+    function trimLedger() {
+      if (gameState && Array.isArray(gameState.ledger) && gameState.ledger.length > 300) {
+        gameState.ledger = gameState.ledger.slice(0, 300); // 帳冊只保留最近 300 筆，避免存檔無限膨脹
+      }
+    }
+
+    function buildMeta() {
+      const g = gameState;
+      const aq = getActiveMainQuest();
+      return {
+        hall: g.hall.name, player: g.player.name, plv: g.player.level,
+        day: g.time.dayCount, money: g.moneyWen, rep: g.reputation.score,
+        chapter: aq ? aq.chapter : '主線完結'
+      };
+    }
+
+    function buildEnvelope() {
+      trimLedger();
+      const data = JSON.stringify(gameState);
+      return { v: 2, savedAt: Date.now(), meta: buildMeta(), hash: hashStr(data), data };
+    }
+
+    function metaLine(m) {
+      if (!m) return '（舊版存檔）';
+      return `${m.hall}｜${m.player} Lv.${m.plv}｜在唐第 ${m.day} 日｜${formatShortMoney(m.money)}｜${m.chapter}`;
+    }
+
+    function timeText(ts) {
+      const d = new Date(ts);
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    // --- 編碼：存檔代碼 ---
+    function encodeSaveCode(text) {
+      const bytes = new TextEncoder().encode(text);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return CODE_PREFIX + btoa(bin);
+    }
+    function decodeSaveCode(b64) {
+      const bin = atob(b64.replace(/\s+/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function parseSaveText(text) {
+      text = (text || '').trim();
+      if (!text) throw new Error('內容為空');
+      if (text.startsWith(CODE_PREFIX)) {
+        try { text = decodeSaveCode(text.slice(CODE_PREFIX.length)); }
+        catch (e) { throw new Error('存檔代碼不完整或已損毀'); }
+      }
+      let obj;
+      try { obj = JSON.parse(text); } catch (e) { throw new Error('不是有效的存檔格式'); }
+      if (obj && obj.v === 2 && typeof obj.data === 'string') {
+        if (obj.hash && hashStr(obj.data) !== obj.hash) throw new Error('存檔校驗失敗，檔案可能已損毀或被截斷');
+        let state;
+        try { state = JSON.parse(obj.data); } catch (e) { throw new Error('存檔資料損毀'); }
+        return { state, savedAt: obj.savedAt || Date.now(), meta: obj.meta || null };
+      }
+      if (obj && obj.player && obj.hall) return { state: obj, savedAt: Date.now(), meta: null }; // 舊版純狀態存檔
+      throw new Error('無法識別的存檔內容');
+    }
+
+    // --- 儲存層 ---
+    function readSlot(slot) {
+      let raw = null;
+      try { raw = localStorage.getItem(SAVE_PREFIX + slot); } catch (e) { return { status: 'empty' }; }
+      if (!raw) return { status: 'empty' };
+      try {
+        const p = parseSaveText(raw);
+        return { status: 'ok', state: p.state, savedAt: p.savedAt, meta: p.meta, raw };
+      } catch (e) {
+        return { status: 'corrupt', error: e.message, raw };
+      }
+    }
+
+    function writeSlot(slot, env) {
+      try {
+        localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify(env || buildEnvelope()));
+        storageOK = true;
+        return true;
+      } catch (e) {
+        storageOK = false;
+        return false;
+      }
+    }
+
+    function migrateLegacySave() {
+      try {
+        const old = localStorage.getItem(LEGACY_SAVE_KEY);
+        if (!old) return;
+        if (readSlot('auto').status === 'empty') {
+          const p = parseSaveText(old);
+          const data = JSON.stringify(p.state);
+          let meta = null;
+          try {
+            const prev = gameState; gameState = p.state; ensureQuestLog(); meta = buildMeta(); gameState = prev;
+          } catch (e) { meta = null; }
+          localStorage.setItem(SAVE_PREFIX + 'auto', JSON.stringify({ v: 2, savedAt: Date.now(), meta, hash: hashStr(data), data }));
+        }
+        localStorage.removeItem(LEGACY_SAVE_KEY);
+      } catch (e) { /* 舊存檔無法遷移則保留原樣 */ }
+    }
+
+    function findLatestSlot() {
+      let best = null;
+      SAVE_SLOTS.forEach(s => {
+        const r = readSlot(s.id);
+        if (r.status === 'ok' && (!best || r.savedAt > best.savedAt)) best = { slot: s.id, savedAt: r.savedAt, meta: r.meta };
+      });
+      if (!best) {
+        const b = readSlot('auto_bak');
+        if (b.status === 'ok') best = { slot: 'auto_bak', savedAt: b.savedAt, meta: b.meta };
+      }
+      return best;
+    }
+
+    function refreshContinueButton() {
+      const btn = document.getElementById('btn-load-save');
+      if (!btn) return;
+      const best = findLatestSlot();
+      if (best) {
+        btn.textContent = `繼續人生：${metaLine(best.meta)}`;
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function updateSaveIndicator(ts) {
+      const el = document.getElementById('save-indicator');
+      if (el) el.textContent = `已存 ${timeText(ts).slice(11)}`;
+    }
+
+    function saveGame(showMsg = true) {
+      if (!gameState) return;
+      const now = Date.now();
+      if (now - lastBackupAt > 120000) {
+        try {
+          const prev = localStorage.getItem(SAVE_PREFIX + 'auto');
+          if (prev) localStorage.setItem(SAVE_PREFIX + 'auto_bak', prev);
+          lastBackupAt = now;
+        } catch (e) { /* 備份失敗不影響主存檔 */ }
+      }
+      const ok = writeSlot('auto');
+      if (ok) updateSaveIndicator(now);
+      if (showMsg) {
+        playClickSound();
+        if (ok) showToast(`進度已銘刻於天命玉簡（存檔成功 ${timeText(now).slice(11)}）！`, 'gold');
+        else showToast('存檔失敗：瀏覽器儲存空間不可用！請到 📂 存檔管理 匯出存檔檔案備份。', 'red');
+      } else if (!ok && !storageWarned) {
+        storageWarned = true;
+        showToast('警告：無法寫入瀏覽器儲存空間，進度可能遺失！請到 📂 存檔管理 匯出存檔備份。', 'red');
+      }
+    }
+
+    // --- 讀檔 ---
+    function applyLoadedState(state, toastMsg) {
+      if (!state || !state.player || !state.hall || !state.time || !state.warehouse || !Array.isArray(state.girls)) {
+        throw new Error('存檔結構不完整');
+      }
+      gameState = state;
+      ensureQuestLog();
+      ensureGameData();
+      gameState.ledger = gameState.ledger || [];
+      gameState.reputation.eventsJoined = gameState.reputation.eventsJoined || [];
+
+      document.getElementById('story-log').innerHTML = '';
+      document.getElementById('init-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('function-modal').classList.add('hidden');
+      closeSaveManager();
+      playSystemBindSound();
+      updateTabUI();
+      renderAll();
+      pushStoryBlock({
+        speaker: '【歸來 · 讀檔成功】',
+        location: gameState.flags.currentLocation || `長安城 · ${gameState.hall.name}`,
+        paragraphs: [
+          `你回到了【${escapeHtml(gameState.hall.name)}】，在唐第 ${gameState.time.dayCount} 日，庫銀 ${formatShortMoney(gameState.moneyWen)}。周老實笑呵呵地迎上來：「東家回來啦！今日打算先忙些什麼？」`
+        ],
+        choices: getDefaultChoices()
+      });
+      saveGame(false);
+      showToast(toastMsg || '歡迎回到大唐長安，存檔讀取成功！', 'gold');
+    }
+
+    function backupCurrentBeforeLoad() {
+      if (gameState) writeSlot('auto_bak');
+    }
+
+    function loadSlot(slot) {
+      let r = readSlot(slot);
+      let note = '';
+      if (r.status !== 'ok' && slot === 'auto') {
+        const b = readSlot('auto_bak');
+        if (b.status === 'ok') { r = b; note = '（自動存檔損毀，已改讀備份）'; }
+      }
+      if (r.status !== 'ok') { showToast('此欄位沒有可讀取的存檔。', 'red'); return; }
+      try {
+        backupCurrentBeforeLoad();
+        applyLoadedState(r.state, `存檔讀取成功${note}`);
+      } catch (e) {
+        showToast(`讀取失敗：${e.message}`, 'red');
+      }
+    }
+
+    function importSaveText(text) {
+      try {
+        const p = parseSaveText(text);
+        backupCurrentBeforeLoad();
+        applyLoadedState(p.state, '匯入存檔成功！進度已同步到自動存檔。');
+      } catch (e) {
+        showToast(`匯入失敗：${e.message}`, 'red');
+      }
+    }
+
+    // --- 手動欄位 / 匯出 / 刪除 ---
+    function armConfirm(key, fn) {
+      if (armedConfirm[key]) {
+        clearTimeout(armedConfirm[key]);
+        delete armedConfirm[key];
+        fn();
+      } else {
+        armedConfirm[key] = setTimeout(() => { delete armedConfirm[key]; renderSaveManager(); }, 4000);
+        renderSaveManager();
+      }
+    }
+
+    function saveToSlot(slot) {
+      if (!gameState) return;
+      const doSave = () => {
+        playClickSound();
+        const ok = writeSlot(slot);
+        if (ok) { showToast(`已存入「${SAVE_SLOTS.find(s => s.id === slot).label}」`, 'gold'); saveGame(false); }
+        else showToast('寫入失敗：瀏覽器儲存空間不可用，請改用匯出存檔檔案。', 'red');
+        renderSaveManager();
+      };
+      if (readSlot(slot).status === 'empty') doSave();
+      else armConfirm('save_' + slot, doSave);
+    }
+
+    function deleteSlot(slot) {
+      armConfirm('del_' + slot, () => {
+        try { localStorage.removeItem(SAVE_PREFIX + slot); } catch (e) { }
+        showToast('已刪除該欄位存檔。', 'gold');
+        refreshContinueButton();
+        renderSaveManager();
+      });
+    }
+
+    function downloadText(filename, text) {
+      const blob = new Blob([text], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    }
+
+    function safeName(s) { return String(s || '').replace(/[\\/:*?"<>|\s]+/g, '_'); }
+
+    function exportCurrent() {
+      if (!gameState) return;
+      const env = buildEnvelope();
+      downloadText(`會館養成人生_${safeName(env.meta.hall)}_第${env.meta.day}日.json`, JSON.stringify(env));
+      showToast('存檔檔案已匯出，請妥善保管！', 'gold');
+    }
+
+    function exportSlot(slot) {
+      const r = readSlot(slot);
+      if (r.status === 'empty') return;
+      const tag = r.meta ? `${safeName(r.meta.hall)}_第${r.meta.day}日` : slot;
+      downloadText(`會館養成人生_${tag}.json`, r.raw);
+      showToast('存檔檔案已匯出。', 'gold');
+    }
+
+    function getCurrentSaveText() {
+      if (gameState) return JSON.stringify(buildEnvelope());
+      const best = findLatestSlot();
+      if (!best) return null;
+      return readSlot(best.slot).raw;
+    }
+
+    function copySaveCode() {
+      const text = getCurrentSaveText();
+      if (!text) { showToast('目前沒有可複製的存檔。', 'red'); return; }
+      const code = encodeSaveCode(text);
+      const box = document.getElementById('save-code-box');
+      const fallback = () => { if (box) { box.value = code; box.focus(); box.select(); } showToast('已把存檔代碼放入下方文字框，請手動複製。', 'gold'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast('存檔代碼已複製到剪貼簿！', 'gold')).catch(fallback);
+      } else fallback();
+    }
+
+    function importFromCodeBox() {
+      const box = document.getElementById('save-code-box');
+      importSaveText(box ? box.value : '');
+    }
+
+    function chooseSaveFile() {
+      const inp = document.getElementById('save-file-input');
+      if (inp) { inp.value = ''; inp.click(); }
+    }
+
+    function onSaveFileChosen(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => importSaveText(String(reader.result));
+      reader.onerror = () => showToast('檔案讀取失敗。', 'red');
+      reader.readAsText(f);
+    }
+
+    function startNewLife() {
+      armConfirm('newlife', () => {
+        try {
+          localStorage.removeItem(SAVE_PREFIX + 'auto');
+          localStorage.removeItem(SAVE_PREFIX + 'auto_bak');
+          localStorage.removeItem(LEGACY_SAVE_KEY);
+        } catch (e) { }
+        location.reload();
+      });
+    }
+
+    // --- 存檔管理介面 ---
+    function openSaveManager() {
+      playClickSound();
+      document.getElementById('save-modal').classList.remove('hidden');
+      renderSaveManager();
+    }
+    function closeSaveManager() {
+      const m = document.getElementById('save-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function slotRowHtml(slot) {
+      const r = readSlot(slot.id);
+      const isManual = slot.id !== 'auto';
+      const btn = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold';
+      let info;
+      if (r.status === 'ok') info = `<div class="text-stone-300">${escapeHtml(metaLine(r.meta))}</div><div class="text-[10px] text-stone-500">${timeText(r.savedAt)}</div>`;
+      else if (r.status === 'corrupt') info = `<div class="text-red-400">存檔損毀：${escapeHtml(r.error)}</div>`;
+      else info = `<div class="text-stone-500">（空欄位）</div>`;
+
+      const saveLabel = armedConfirm['save_' + slot.id] ? '再按一次覆蓋' : (r.status === 'empty' ? '存入' : '覆蓋存入');
+      const delLabel = armedConfirm['del_' + slot.id] ? '再按一次刪除' : '刪除';
+      return `
+        <div class="bg-stone-900/90 border border-amber-800/40 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-200 text-xs">${slot.label}</span>
+          </div>
+          ${info}
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="loadSlot('${slot.id}')" ${r.status === 'ok' ? '' : 'disabled'} class="btn-cinnabar ${btn}">讀取</button>
+            ${isManual && gameState ? `<button onclick="saveToSlot('${slot.id}')" class="btn-ancient ${btn} ${armedConfirm['save_' + slot.id] ? 'text-red-300' : ''}">${saveLabel}</button>` : ''}
+            <button onclick="exportSlot('${slot.id}')" ${r.status === 'empty' ? 'disabled' : ''} class="btn-ancient ${btn}">匯出</button>
+            ${r.status !== 'empty' ? `<button onclick="deleteSlot('${slot.id}')" class="btn-ancient ${btn} text-red-300">${delLabel}</button>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderSaveManager() {
+      const body = document.getElementById('save-modal-body');
+      if (!body) return;
+      const bak = readSlot('auto_bak');
+      body.innerHTML = `
+        ${storageOK ? '' : `<div class="bg-red-950/80 border border-red-700 rounded-xl p-2.5 text-red-200">⚠ 瀏覽器儲存空間目前不可用（可能是無痕模式或空間已滿），請使用下方「匯出存檔檔案」備份進度。</div>`}
+        <div class="bg-stone-900/80 border border-stone-800 rounded-xl p-2.5 text-stone-400 leading-relaxed">
+          遊戲會自動存檔。瀏覽器存檔只保存在「目前這個網址」，若網址變更或到期（例如臨時分享頁），存檔會看不到，建議定期<strong class="text-amber-300">匯出存檔檔案</strong>備份，到新網址再匯入即可。
+        </div>
+        <div class="space-y-2">${SAVE_SLOTS.map(slotRowHtml).join('')}</div>
+        ${bak.status === 'ok' ? `
+          <div class="bg-stone-900/60 border border-stone-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div><div class="text-stone-300">自動備份（上一份自動存檔）</div><div class="text-[10px] text-stone-500">${escapeHtml(metaLine(bak.meta))}｜${timeText(bak.savedAt)}</div></div>
+            <button onclick="loadSlot('auto_bak')" class="btn-ancient px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0">讀取</button>
+          </div>` : ''}
+        <div class="space-y-2 pt-2 border-t border-stone-800">
+          <h5 class="font-bold text-amber-300">【備份與轉移】</h5>
+          <div class="flex flex-wrap gap-2">
+            ${gameState ? `<button onclick="exportCurrent()" class="btn-cinnabar px-3 py-1.5 rounded-lg font-semibold">⬇ 匯出目前進度檔案</button>` : ''}
+            <button onclick="chooseSaveFile()" class="btn-ancient px-3 py-1.5 rounded-lg font-semibold">⬆ 匯入存檔檔案</button>
+            <button onclick="copySaveCode()" class="btn-ancient px-3 py-1.5 rounded-lg font-semibold">📋 複製存檔代碼</button>
+          </div>
+          <textarea id="save-code-box" rows="3" placeholder="可在此貼上存檔代碼，再按「用代碼讀取」" class="w-full bg-stone-950 border border-stone-700 rounded-lg p-2 text-[11px] text-stone-300 focus:outline-none focus:border-amber-500"></textarea>
+          <button onclick="importFromCodeBox()" class="btn-ancient px-3 py-1.5 rounded-lg font-semibold">用代碼讀取</button>
+        </div>
+        ${gameState ? `
+        <div class="space-y-1.5 pt-2 border-t border-stone-800">
+          <h5 class="font-bold text-red-300">【危險區】</h5>
+          <button onclick="startNewLife()" class="btn-ancient px-3 py-1.5 rounded-lg font-semibold text-red-300">${armedConfirm['newlife'] ? '再按一次確認：清除自動存檔並重開' : '重新開始新人生'}</button>
+          <p class="text-[10px] text-stone-500">只會清除自動存檔與備份，手動欄位會保留。</p>
+        </div>` : ''}
+      `;
+    }
+
+    // 離開／切換分頁時自動存檔
+    window.addEventListener('pagehide', () => { if (gameState) saveGame(false); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gameState) saveGame(false); });
+
+    function showToast(msg, color = 'gold') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = color === 'red' ? 'border-red-500/80 bg-red-950/90 text-red-100' : 'border-amber-500/80 bg-stone-900/95 text-amber-200';
+      toast.className = `pointer-events-auto border ${borderClass} rounded-xl px-4 py-2.5 text-xs sm:text-sm shadow-xl animate-story`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return str;
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
